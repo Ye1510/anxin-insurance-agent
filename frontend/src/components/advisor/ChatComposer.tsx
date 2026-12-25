@@ -1,6 +1,8 @@
 import { SendOutlined, StopOutlined } from '@ant-design/icons';
 import { Button, Input } from 'antd';
 
+const MAX_MESSAGE_CHARS = 500;
+
 interface ChatComposerProps {
   value: string;
   sending: boolean;
@@ -10,12 +12,14 @@ interface ChatComposerProps {
 }
 
 export function ChatComposer({ value, sending, onChange, onSend, onStop }: ChatComposerProps) {
+  const showCount = value.length > 0;
   return (
     <div className="chat-composer-wrap">
       <div className="chat-composer-inner">
         <div className="chat-composer">
           <Input.TextArea
             value={value}
+            maxLength={MAX_MESSAGE_CHARS}
             autoSize={{ minRows: 1, maxRows: 5 }}
             aria-label="咨询输入框"
             placeholder="提问保险条款细节，或描述年龄、医保、预算获取配置建议..."
@@ -52,7 +56,10 @@ export function ChatComposer({ value, sending, onChange, onSend, onStop }: ChatC
         </div>
         <div className="chat-composer__hint">
           <span>Enter 发送 · Shift + Enter 换行</span>
-          <span>回答基于已入库条款检索，具体责任以保险合同为准</span>
+          <span className="tabular-nums">
+            {showCount ? `${value.length}/${MAX_MESSAGE_CHARS} · ` : ''}
+            回答基于已入库条款检索，具体责任以保险合同为准
+          </span>
         </div>
       </div>
     </div>

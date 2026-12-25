@@ -111,6 +111,35 @@ class LoggingSettings(EnvSettings):
     """日志相关配置"""
     level: str = Field(alias="LOGGING_LEVEL", default="INFO")
 
+
+class GuardSettings(EnvSettings):
+    """公网防盗刷与防反代配置"""
+    chat_max_message_chars: int = Field(alias="GUARD_CHAT_MAX_CHARS", default=500, ge=1)
+    chat_per_ip_per_minute: int = Field(alias="GUARD_CHAT_IP_PER_MIN", default=8, ge=1)
+    chat_per_user_per_minute: int = Field(alias="GUARD_CHAT_USER_PER_MIN", default=10, ge=1)
+    chat_daily_global_quota: int = Field(alias="GUARD_CHAT_DAILY_QUOTA", default=200, ge=1)
+    chat_max_concurrent: int = Field(alias="GUARD_CHAT_MAX_CONCURRENT", default=4, ge=1)
+    auth_per_ip_per_minute: int = Field(alias="GUARD_AUTH_IP_PER_MIN", default=20, ge=1)
+    allowed_hosts: str = Field(alias="GUARD_ALLOWED_HOSTS", default="")
+    trust_proxy_headers: bool = Field(alias="GUARD_TRUST_PROXY", default=True)
+
+    @property
+    def allowed_host_set(self) -> set[str]:
+        hosts: set[str] = set()
+        for raw in self.allowed_hosts.split(","):
+            item = raw.strip().lower()
+            if not item:
+                continue
+            # Strip optional port (skip IPv6 bracket handling complexities beyond standard form)
+            if item.startswith("[") and "]" in item:
+                host = item[1 : item.index("]")]
+            else:
+                host = item.split(":", 1)[0]
+            if host:
+                hosts.add(host)
+        return hosts
+
+
 class Settings(BaseSettings):
     app: AppSettings = Field(default_factory=AppSettings)
     db: DatabaseSettings = Field(default_factory=DatabaseSettings)
@@ -118,6 +147,7 @@ class Settings(BaseSettings):
     logging: LoggingSettings = Field(default_factory=LoggingSettings)
     rag: RAGSettings = Field(default_factory=RAGSettings)
     jwt: JWTSettings = Field(default_factory=JWTSettings)
+    guard: GuardSettings = Field(default_factory=GuardSettings)
 
 # 直接初始化 Settings 类
 settings = Settings()

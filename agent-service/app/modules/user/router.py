@@ -4,6 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.exceptions import ApplicationError
 from app.infra.database import get_session
 from app.middleware.auth import CurrentUser
+from app.middleware.guard import guard_auth_request
 from app.modules.user.models import User
 from app.modules.user.schemas import LoginRequest, LoginResponse, UserRegisterRequest, UserResponse
 from app.modules.user.service import UserService
@@ -15,7 +16,12 @@ def get_user_service(session: AsyncSession = Depends(get_session)) -> UserServic
     return UserService(session)
 
 
-@router.post("/register", response_model=UserResponse, status_code=201)
+@router.post(
+    "/register",
+    response_model=UserResponse,
+    status_code=201,
+    dependencies=[Depends(guard_auth_request)],
+)
 async def register(
     request: UserRegisterRequest,
     service: UserService = Depends(get_user_service),
@@ -26,7 +32,11 @@ async def register(
         raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
 
 
-@router.post("/login", response_model=LoginResponse)
+@router.post(
+    "/login",
+    response_model=LoginResponse,
+    dependencies=[Depends(guard_auth_request)],
+)
 async def login(
     request: LoginRequest,
     service: UserService = Depends(get_user_service),
@@ -37,7 +47,11 @@ async def login(
         raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
 
 
-@router.post("/demo", response_model=LoginResponse)
+@router.post(
+    "/demo",
+    response_model=LoginResponse,
+    dependencies=[Depends(guard_auth_request)],
+)
 async def demo_login(
     service: UserService = Depends(get_user_service),
 ) -> LoginResponse:

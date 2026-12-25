@@ -1,0 +1,31 @@
+# 安心保｜FastAPI 后端 systemd 服务模板（Ubuntu 22.04 原生无 Docker，2C2G）
+# 部署位置：/etc/systemd/system/anxinbao-agent.service
+# 注意：服务器上的 .env 必须执行 `chmod 600 /opt/anxinbao/agent-service/.env`
+# 推荐在 .env 中设置：
+#   APP_DEBUG=false
+#   GUARD_ALLOWED_HOSTS=YOUR_SERVER_IP,127.0.0.1,localhost
+#   GUARD_TRUST_PROXY=true
+
+[Unit]
+Description=AnxinBao FastAPI Agent Service (single-worker 2C2G)
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=anxinbao
+Group=anxinbao
+WorkingDirectory=/opt/anxinbao/agent-service
+EnvironmentFile=/opt/anxinbao/agent-service/.env
+Environment=PYTHONUNBUFFERED=1
+# 单进程运行，严禁多 worker（防止在 2 GB 内存机器上触发 OOM）
+ExecStart=/opt/anxinbao/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8001 --workers 1 --no-access-log
+Restart=on-failure
+RestartSec=5
+MemoryHigh=420M
+MemoryMax=512M
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

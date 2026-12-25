@@ -7,6 +7,7 @@ from starlette.responses import JSONResponse
 from app.core.config import settings
 from app.core.exceptions import ApplicationError
 from app.core.logging import configure_logging, get_logger
+from app.middleware.guard import is_host_allowed
 from app.modules.chat_threads.router import router as chat_threads_router
 from app.modules.chat.router import router as chat_router
 from app.modules.product.router import router as product_router
@@ -40,12 +41,33 @@ async def lifespan(app: FastAPI):
         await close_checkpointer()
 
 
-# 初始化 FastAPI
+# 初始化 FastAPI（生产环境 APP_DEBUG=false 时关闭交互式接口文档）
 app = FastAPI(
     title=settings.app.name,
     debug=settings.app.debug,
-    lifespan=lifespan
+    lifespan=lifespan,
+    docs_url="/docs" if settings.app.debug else None,
+    redoc_url="/redoc" if settings.app.debug else None,
+    openapi_url="/openapi.json" if settings.app.debug else None,
 )
+
+
+@app.middleware("http")
+async def security_and_host_guard(request: Request, call_next):
+    allowed_hosts = settings.guard.allowed_host_set
+    if allowed_hosts and not is_host_allowed(request.headers.get("host"), allowed_hosts):
+        return JSONResponse(
+            status_code=403,
+            content={
+                "code": "FORBIDDEN_HOST",
+                "message": "非法访问来源",
+            },
+        )
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    return response
 
 # 注册路由
 app.include_router(product_router)

@@ -14,6 +14,8 @@
 
 ## 2. 主图编排拓扑
 
+![LangGraph 两级控制编排与五层状态隔离](images/06-langgraph-workflow.png)
+
 核心实现：`agent-service/app/agents/orchestrator.py`
 
 ```mermaid
@@ -85,6 +87,8 @@ flowchart TD
 ---
 
 ## 6. 会话持久化与 SSE 流式交互闭环
+
+![AI 智能顾问条款核验实拍效果（零英文工具旁白）](images/02-advisor-qa.png)
 
 ### 后端流式推送（`app/modules/chat/service.py`、`router.py`）
 - 调用 `self.agent.astream_events(_input, _config, version="v3")` 异步消费事件流。

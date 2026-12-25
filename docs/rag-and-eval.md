@@ -6,6 +6,8 @@
 
 ## 1. 离线解析与单事务原子入库
 
+![离线单事务原子入库与在线三阶段混合检索链路](images/05-rag-pipeline.png)
+
 入口脚本：`agent-service/app/scripts/ingest_rag.py`  
 核心实现：`agent-service/app/rag/pipeline.py`、`agent-service/app/rag/store.py`
 
@@ -83,6 +85,8 @@ flowchart LR
 ---
 
 ## 4. 30 条评测集消融实验
+
+![30 条检索消融评测与线上 2C2G 内存实测](images/07-eval-and-memory-chart.png)
 
 评测集：`agent-service/evals/retrieval_cases.jsonl`（30 条，覆盖全部 12 款产品）  
 评测脚本：`agent-service/evals/run_retrieval_eval.py`  

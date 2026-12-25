@@ -75,6 +75,8 @@ uv run --project .. python -m unittest tests.test_guard -v
    - 复制 `deploy/nginx/anxinbao.conf` 至 `/etc/nginx/sites-available/anxinbao.conf`，替换 `YOUR_SERVER_IP` 并启用站点，执行 `nginx -t && systemctl reload nginx`。
 5. **线上 2C2G 实测资源与调优参数对照**：
 
+![30 条检索消融评测与线上 2C2G 内存实测](images/07-eval-and-memory-chart.png)
+
 | 组件 / 指标 | 关键调优参数 | 线上实测占用 |
 | --- | --- | ---: |
 | FastAPI 后端（`uvicorn` 单进程） | `--workers 1 --no-access-log`、`MemoryHigh=420M`、`MemoryMax=512M`、`NoNewPrivileges=true` | `~181.5 MiB` |

@@ -20,6 +20,8 @@
 
 ## 1. 分层架构总览
 
+![安心保系统分层架构与四层纵深防御总览](images/04-system-architecture.png)
+
 项目以**简洁、低资源占用、强边界隔离**为核心设计目标：前端构建为纯静态资源由宿主机 Nginx 托管，后端为单进程 FastAPI 服务，业务数据、会话检查点与向量索引统一收敛在单个 **PostgreSQL 16 + pgvector** 实例中。
 
 ```mermaid

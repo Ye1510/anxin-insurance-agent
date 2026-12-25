@@ -21,6 +21,16 @@
 
 ---
 
+## 界面与架构预览
+
+![安心保系统分层架构总览](docs/images/04-system-architecture.png)
+
+| 商城首页（桌面端 `1440×900`） | AI 智能顾问条款核验（纯净中文单气泡） |
+| --- | --- |
+| ![安心保商城首页](docs/images/01-home-desktop.png) | ![AI 智能顾问对话界面](docs/images/02-advisor-qa.png) |
+
+---
+
 ## 技术文档
 
 | 文档 | 内容 |
@@ -35,6 +45,8 @@
 ---
 
 ## 检索消融评测与内存实测
+
+![30 条检索消融评测与线上 2C2G 内存实测](docs/images/07-eval-and-memory-chart.png)
 
 ### 30 条条款检索消融对比
 

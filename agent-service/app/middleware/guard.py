@@ -213,12 +213,12 @@ async def guard_auth_request(request: Request) -> None:
 
 async def guard_chat_request(
     http_request: Request,
-    chat_request: ChatRequest,
+    request: ChatRequest,
     user: CurrentUser,
 ) -> Callable[[], Awaitable[None]]:
     """FastAPI dependency running all chat guards BEFORE SSE response starts."""
     ip = extract_client_ip(http_request, settings.guard.trust_proxy_headers)
-    await chat_guard.acquire_chat_slot(ip, user.id, chat_request.message)
+    await chat_guard.acquire_chat_slot(ip, user.id, request.message)
     released = False
 
     async def release_once() -> None:

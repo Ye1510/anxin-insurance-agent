@@ -196,6 +196,46 @@ class TestAntiAbuseGuards(unittest.IsolatedAsyncioTestCase):
             bad_resp = await client.get("/ping", headers={"Host": "evil-proxy.example"})
             self.assertEqual(bad_resp.status_code, 403)
 
+    async def test_chat_route_accepts_flat_body_and_guards_before_sse(self) -> None:
+        from types import SimpleNamespace
+        from fastapi.sse import ServerSentEvent
+        import app.main as main_mod
+        from app.middleware.auth import get_current_user
+        from app.middleware.guard import chat_guard
+        from app.modules.chat.router import get_chat_service
+
+        class FakeChatService:
+            async def chat(self, req, user_id):
+                yield ServerSentEvent(data="OK_" + req.message, event="message")
+                yield ServerSentEvent(data="END", event="done")
+
+        saved_overrides = dict(main_mod.app.dependency_overrides)
+        main_mod.app.dependency_overrides[get_current_user] = lambda: SimpleNamespace(
+            id=999, username="tester"
+        )
+        main_mod.app.dependency_overrides[get_chat_service] = lambda: FakeChatService()
+        chat_guard.reset()
+        try:
+            transport = httpx.ASGITransport(app=main_mod.app)
+            async with httpx.AsyncClient(transport=transport, base_url="http://127.0.0.1") as client:
+                ok_resp = await client.post(
+                    "/api/v1/chat",
+                    json={"thread_id": "00000000-0000-0000-0000-000000000001", "message": "hi"},
+                )
+                self.assertEqual(ok_resp.status_code, 200)
+                self.assertIn("OK_hi", ok_resp.text)
+                self.assertEqual(chat_guard.active_streams, 0)
+
+                long_resp = await client.post(
+                    "/api/v1/chat",
+                    json={"thread_id": "00000000-0000-0000-0000-000000000001", "message": "a" * 501},
+                )
+                self.assertEqual(long_resp.status_code, 400)
+        finally:
+            main_mod.app.dependency_overrides.clear()
+            main_mod.app.dependency_overrides.update(saved_overrides)
+            chat_guard.reset()
+
 
 if __name__ == "__main__":
     unittest.main()

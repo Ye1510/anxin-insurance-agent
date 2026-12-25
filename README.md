@@ -21,6 +21,19 @@
 
 ---
 
+## 技术文档
+
+| 文档 | 内容 |
+| --- | --- |
+| [`docs/architecture.md`](docs/architecture.md) | 业务旅程、系统分层架构图、全链路时序图、连接池生命周期与 2C2G 低内存设计 |
+| [`docs/api-and-schema.md`](docs/api-and-schema.md) | 单库 ER 图、核心/扩展表结构、数据字典、13 个 HTTP/SSE 接口契约与错误规范 |
+| [`docs/rag-and-eval.md`](docs/rag-and-eval.md) | 离线/在线流程图、核心设计权衡、30 条消融评测、5 步排障清单与排障记录 |
+| [`docs/agent-workflow.md`](docs/agent-workflow.md) | 两级控制编排、两段式意图路由、State/子图隔离、SSE 流式交互与扩展预留 |
+| [`docs/security-and-deploy.md`](docs/security-and-deploy.md) | 四层纵深防盗刷/防反代架构、10 项守卫单测清单、2C2G 实测与验收命令 |
+| [`docs/user-auth.md`](docs/user-auth.md) | 前后端 JWT Bearer 登录鉴权与多用户隔离契约 |
+
+---
+
 ## 检索消融评测与内存实测
 
 ### 30 条条款检索消融对比
@@ -81,7 +94,13 @@
 │   │   ├── init/            # 业务表、Agent 表、pgvector 向量表初始化 SQL
 │   │   └── postgresql-2c2g.conf
 │   └── systemd/anxinbao-agent.service
-├── docs/user-auth.md        # 前后端鉴权与用户隔离契约
+├── docs/
+│   ├── architecture.md        # 业务旅程、系统总体架构、时序图与生命周期
+│   ├── api-and-schema.md      # 单库 ER 图、表结构、数据字典与 HTTP/SSE 契约
+│   ├── rag-and-eval.md        # 混合检索 RAG、设计权衡、消融分析与排障清单
+│   ├── agent-workflow.md      # LangGraph 两级编排、意图路由与 SSE 流式交互
+│   ├── security-and-deploy.md # 安全防护、防盗刷与 2C2G 原生部署验收
+│   └── user-auth.md           # 前后端鉴权与用户隔离契约
 ├── frontend/                # React + Ant Design 前端（含 modular components/styles）
 ├── pyproject.toml           # Python 依赖定义
 └── uv.lock                  # 依赖锁定文件

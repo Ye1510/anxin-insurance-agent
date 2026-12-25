@@ -67,6 +67,8 @@ export function HomePage({
   );
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const githubUrl = (import.meta.env.VITE_GITHUB_URL as string | undefined)?.trim();
+  const docsUrl = (import.meta.env.VITE_DOCS_URL as string | undefined)?.trim();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -361,6 +363,20 @@ export function HomePage({
 
       <footer className="site-footer">
         <strong>安心保｜智能保险商城与顾问</strong>
+        {(githubUrl || docsUrl) ? (
+          <div className="site-footer__links">
+            {githubUrl ? (
+              <a href={githubUrl} target="_blank" rel="noopener noreferrer">
+                GitHub 源码
+              </a>
+            ) : null}
+            {docsUrl ? (
+              <a href={docsUrl} target="_blank" rel="noopener noreferrer">
+                项目介绍文档
+              </a>
+            ) : null}
+          </div>
+        ) : null}
         <p>产品信息与 AI 回答仅供学习演示与参考，具体保障责任以保险合同及实际投保页面为准。</p>
       </footer>
 

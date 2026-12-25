@@ -1,29 +1,62 @@
-﻿# 安心保｜保险商城与智能客服
+﻿# 安心保｜轻量级保险商城与 AI 智能顾问
 
-一个基于 React、FastAPI 和 LangGraph 的保险商城与智能客服项目。智能客服可以识别保险咨询、理赔、人工服务和闲聊等意图；保险咨询工作流支持查询候选产品，并通过 RAG 检索保险条款。
+基于 **React + FastAPI + LangGraph + PostgreSQL (pgvector)** 构建的保险商城与条款级智能顾问项目。采用单库 **PostgreSQL 16 + pgvector (HNSW) + 进程内中文 BM25 + 直连 HTTP Rerank** 的轻量级 RAG 架构，在 **2 核 2 GB** 云服务器上即可稳定原生部署（应用栈实测常驻内存仅 **329.3 MiB**）。
 
-> 项目按学习和演示场景搭建。运行完整功能需要自行配置模型服务、数据库、Milvus 和对应的密钥；仓库不包含保险条款 PDF、向量数据或服务凭据。
+> **项目三链接**（部署上线后在此填入实际地址即可形成互链）：
+> - 在线体验：`http://<YOUR_SERVER_IP>/`（支持「一键体验演示账号」免注册进入对话）
+> - 项目介绍文档：`https://<YOUR_DOCS_URL>`（架构设计、检索评测与演示说明）
+> - GitHub 源码：`https://github.com/Ye1510/anxin-insurance-agent`
 
-模型均通过标准 OpenAI 兼容接口接入，可按需配置云端或自建模型服务。
+---
 
-## 功能概览
+## 核心亮点
 
-- **保险商城前端**：React、TypeScript、Vite 和 Ant Design。
-- **智能客服 API**：FastAPI 提供产品查询、会话管理和 SSE 流式对话接口。
-- **多工作流客服**：LangGraph 根据意图分发至保险咨询、闲聊、理赔、人工服务或兜底流程。
-- **产品与条款检索**：PostgreSQL 保存业务数据和条款父块；Milvus 使用稠密与 BM25 混合检索，再通过 reranker 重排。
-- **条款知识库构建**：MinerU 解析 PDF，模型整理文本，再切分并写入 Milvus 和 PostgreSQL。
+- **单库轻量化 RAG 底座（2C2G 友好）**：使用 **PostgreSQL 16 + pgvector（HNSW）** 存储 1024 维向量，结合进程内中文 BM25（`jieba` + `BM25Okapi`）与直连 HTTP Rerank（失败自动平滑降级至 RRF `k=60`），全栈仅需单个 PostgreSQL 实例，兼顾检索精度与低资源占用。
+- **父子块切分与严格产品隔离**：条款经 MinerU 解析与零截断结构化切分后入库（12 款在售产品，**1,004 个父块 / 1,625 个子块**，索引占 **30 MB**）；检索强制过滤 `product_id` 防止跨条款串台，未约定责任明确拒答。
+- **可复现的 30 条检索消融评测**：内置评测集与脚本（`agent-service/evals/`），量化对比 `dense_only`、`hybrid_rrf` 与 `hybrid_rerank` 三模式效果。
+- **LangGraph 多工作流与状态持久化**：拆分意图路由（防路由 JSON 泄露）、保险顾问工具链与闲聊节点，基于 PostgreSQL Checkpointer 持久化多轮会话状态，支持 SSE 流式输出与前端随时中断。
+- **完整 JWT Bearer 用户隔离 + 一键演示**：严格遵循 `docs/user-auth.md` 契约，提供注册、登录、会话归属隔离，以及 `POST /api/v1/auth/demo` 免注册一键体验入口。
+- **清爽商业级前端与交互优化**：模块化样式与组件（`AdvisorPage` 拆解为 6 个子组件），支持首屏可交互核验示例卡、产品即时搜索、流式停止生成、智能滚动不抢读、首条消息自动重命名持久化与移动端适配。
+- **公网防盗刷与防反代加固**：内置单条提问字数上限（500 字）、IP/用户双滑动窗口限流、全站日配额熔断（UTC+8 跨日重置）、SSE 并发上限、防伪造代理头、`Host` 白名单、生产关闭 Swagger 及 Nginx / systemd / PostgreSQL 2C2G 配置模板。
+
+---
+
+## 检索消融评测与内存实测
+
+### 30 条条款检索消融对比
+
+数据来源：[`agent-service/evals/results/eval_pgvector_ablation.md`](agent-service/evals/results/eval_pgvector_ablation.md)（30 条评测案例覆盖全部 12 款产品，向量模型 `text-embedding-v4` 1024 维，重排模型 `qwen3-rerank`）：
+
+| 检索模式 | 子块 R@1 | 子块 R@3 | 子块 R@5 | 子块 MRR@10 | 父块 R@1 | 父块 R@3 | 父块 R@5 | 父块 MRR@10 | P50 (ms) | P95 (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `dense_only` | 80.0% | 90.0% | 96.7% | 0.8667 | 90.0% | 96.7% | 100.0% | 0.9417 | 152.5 | 315.6 |
+| `hybrid_rrf` | 86.7% | 96.7% | 100.0% | 0.9194 | 93.3% | 100.0% | 100.0% | 0.9667 | 167.6 | 504.9 |
+| `hybrid_rerank` | **96.7%** | **100.0%** | **100.0%** | **0.9778** | **96.7%** | **100.0%** | **100.0%** | **0.9833** | 516.6 | 653.9 |
+
+在 `hybrid_rerank` 模式下，全部 30 条案例均在父块 Top-3 内命中。
+
+### 本地实测常驻内存
+
+| 组件 | 实测占用 | 说明 |
+| --- | ---: | --- |
+| PostgreSQL 16 + pgvector | `84.79 MiB` | 含业务表、Checkpointer、1,004 父块 + 1,625 子块及 HNSW 索引（30 MB） |
+| FastAPI 后端（单进程） | `244.5 MiB` | 含 LangGraph / LangChain / `jieba` 进程内 BM25 索引 |
+| **合计** | **`329.3 MiB`** | 可在 2 核 2 GB 云服务器原生部署并留足安全余量 |
+
+---
 
 ## 技术栈
 
-| 部分 | 技术 |
+| 层级 | 技术选型 |
 | --- | --- |
-| 前端 | React、TypeScript、Vite、Ant Design、Nginx |
-| 后端 | Python 3.10+、FastAPI、SQLAlchemy、Pydantic Settings |
-| Agent | LangChain、LangGraph、DeepSeek 兼容模型接口 |
-| 数据库 | PostgreSQL、LangGraph Postgres Checkpointer |
-| RAG | Milvus、Qwen embedding、MinerU、rerank-proxy |
-| 基础设施 | Docker Compose |
+| 前端 | React 18、TypeScript、Vite 6、Ant Design 5、CSS Design Tokens |
+| 后端 | Python 3.11、FastAPI、SQLAlchemy (asyncpg)、Pydantic Settings |
+| Agent | LangChain、LangGraph、PostgreSQL Checkpointer、DeepSeek 兼容接口 |
+| RAG | PostgreSQL 16 + pgvector (HNSW)、`jieba` + `rank-bm25`、HTTP Rerank (RRF 降级)、MinerU + `pypdf` 兜底 |
+| 安全与鉴权 | JWT Bearer、Argon2 (`pwdlib`)、滑动窗口限流、日配额熔断、Host 白名单 |
+| 部署（2C2G） | 原生 Ubuntu 22.04 + PostgreSQL 16 + systemd (`MemoryMax=512M`) + Nginx；本地开发单容器 Compose |
+
+---
 
 ## 项目结构
 
@@ -31,113 +64,127 @@
 .
 ├── agent-service/
 │   ├── app/
-│   │   ├── agents/          # 意图路由、工作流和 Agent 工具
-│   │   ├── modules/         # 产品、会话和聊天 API
-│   │   ├── rag/             # 条款检索与入库管线
-│   │   └── scripts/         # 知识库导入脚本
-│   └── data/kb/             # 本地保险条款 PDF（需自行准备）
+│   │   ├── agents/          # 意图路由、保险顾问、闲聊与工具函数
+│   │   ├── core/            # 配置（含 GuardSettings）、JWT、密码哈希、日志
+│   │   ├── infra/           # PostgreSQL 连接池与 LangGraph Checkpointer
+│   │   ├── middleware/      # Bearer 鉴权依赖与公网防盗刷守卫
+│   │   ├── modules/         # product / user / chat_threads / chat 接口模块
+│   │   ├── rag/             # pgvector 存储、BM25、Rerank/RRF、父子块检索与入库管线
+│   │   └── scripts/         # 离线条款入库脚本 ingest_rag.py
+│   ├── evals/               # 30 条检索评测集、消融脚本与评测报告
+│   ├── tests/               # 防盗刷中间件自动化单元测试
+│   └── data/kb/             # 本地条款 PDF（已被 .gitignore 忽略）
 ├── deploy/
-│   ├── docker-compose.yml   # PostgreSQL、Milvus、MinIO、etcd、Attu、rerank-proxy
-│   ├── postgres/init/       # PostgreSQL 初始化 SQL
-│   ├── milvus/              # Milvus 配置说明和示例
-│   └── rerank-proxy/        # Rerank API 适配代理
-├── frontend/                # React 前端
-├── pyproject.toml           # Python 依赖
-└── uv.lock                  # Python 依赖锁定文件
+│   ├── docker-compose.yml   # 本地开发用单容器 PostgreSQL + pgvector
+│   ├── nginx/anxinbao.conf  # 生产 Nginx（限流、444 防反代、SSE 透传）
+│   ├── postgres/
+│   │   ├── init/            # 业务表、Agent 表、pgvector 向量表初始化 SQL
+│   │   └── postgresql-2c2g.conf
+│   └── systemd/anxinbao-agent.service
+├── docs/user-auth.md        # 前后端鉴权与用户隔离契约
+├── frontend/                # React + Ant Design 前端（含 modular components/styles）
+├── pyproject.toml           # Python 依赖定义
+└── uv.lock                  # 依赖锁定文件
 ```
 
-## 环境准备
+---
 
-需要准备：
+## 本地快速启动
 
-- Python 3.10 或更高版本，以及 [uv](https://docs.astral.sh/uv/)。
-- Node.js 20 或更高版本，以及 npm。
-- Docker 和 Docker Compose。
-- 可用的 DeepSeek 兼容聊天模型、Embedding API、MinerU API，以及 reranker API 凭据。
+> 仓库不包含任何保险条款 PDF、向量数据或真实 API 密钥；请按下方模板自行创建本地 `.env` 文件，切勿提交到公开仓库。
 
-### 配置后端环境变量
+### 环境要求
 
-后端从 `agent-service/.env` 读取配置。创建该文件并填写你自己的值；不要把含真实凭据的 `.env` 提交到公开仓库。
+- Python 3.10+ 与 [uv](https://docs.astral.sh/uv/)
+- Node.js 20+ 与 npm
+- Docker（仅用于本地快速拉起单容器 PostgreSQL + pgvector）
+- DeepSeek 兼容对话模型 API Key、Embedding/Rerank API Key（如阿里云百炼）、可选 MinerU Token
 
-```dotenv
-APP_NAME=AnxinBao
-APP_HOST=127.0.0.1
-APP_PORT=8001
-APP_DEBUG=true
+### 1. 配置环境变量
 
-# 聊天模型
-DEEPSEEK_API_KEY=替换为你的模型密钥
-CHAT_MODEL=DeepSeek-V4.1-Flash
-BASE_URL=https://api.deepseek.com/v1
-
-# RAG 与条款解析
-MINERU_TOKEN=替换为你的MinerU令牌
-EMBEDDING_API_KEY=替换为你的Embedding密钥
-EMBEDDING_MODEL=Qwen3-Embedding
-EMBEDDING_BASE_URL=https://api.siliconflow.cn/v1
-MILVUS_HOST=localhost
-MILVUS_PORT=19530
-RERANKER_BASE_URL=http://rerank-proxy:8000
-RERANKER_MODEL=Qwen3-Reranker
-RERANKER_API_KEY=替换为你的Reranker密钥
-RERANKER_CREDENTIAL=reranker_apikey
-
-# PostgreSQL；与 Compose 中的数据库配置保持一致
-DB_HOST=localhost
-DB_PORT=5432
-DB_NAME=insurance
-DB_USER=insurance
-DB_PASSWORD=替换为你的数据库密码
-```
-
-`APP_NAME`、`DEEPSEEK_API_KEY`、`MINERU_TOKEN` 和 `EMBEDDING_API_KEY` 需要配置。模型名称、API 地址和其他设置可按实际服务调整。若采用下面 Compose 示例中的默认数据库配置，`DB_PASSWORD` 也需要与 Compose 的 `POSTGRES_PASSWORD` 一致。
-
-### 配置 Compose 环境
-
-Compose 使用 `deploy/.env` 配置服务端口、数据库密码和 reranker 凭据。请按需创建该文件，例如：
+创建 `deploy/.env`：
 
 ```dotenv
 POSTGRES_DB=insurance
 POSTGRES_USER=insurance
 POSTGRES_PASSWORD=替换为你的数据库密码
 POSTGRES_PORT=5432
-
-RERANKER_UPSTREAM=https://api.siliconflow.cn
-RERANKER_MODEL=Qwen3-Reranker
-RERANKER_API_KEY=替换为你的Reranker密钥
+# 如需国内镜像加速，可按需设置：
+# POSTGRES_IMAGE=pgvector/pgvector:pg16
 ```
 
-`deploy/docker-compose.yml` 会挂载 `deploy/milvus/milvus.yaml`。该文件因可能包含凭据而不纳入版本控制；首次启动前，请参考 [`deploy/milvus/README.md`](deploy/milvus/README.md)，准备本地 Milvus 配置并配置 reranker 凭据。配置中的 reranker 模型凭据名称应与 `RERANKER_CREDENTIAL` 一致。
+创建 `agent-service/.env`：
 
-## 本地开发启动
+```dotenv
+APP_NAME=AnxinBao
+APP_HOST=127.0.0.1
+APP_PORT=8001
+APP_DEBUG=true
+APP_ENABLE_DEMO_LOGIN=true
 
-### 1. 启动依赖服务
+# JWT 签名密钥（请生成足够长的随机字符串）
+JWT_SECRETE=替换为你的随机密钥
 
-在仓库根目录执行：
+# 数据库（需与 deploy/.env 保持一致）
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_NAME=insurance
+DB_USER=insurance
+DB_PASSWORD=替换为你的数据库密码
+
+# 对话模型（OpenAI 兼容接口）
+DEEPSEEK_API_KEY=替换为你的对话模型密钥
+CHAT_MODEL=deepseek-flash
+BASE_URL=https://api.deepseek.com/v1
+
+# 向量化、重排与 PDF 解析（以阿里云百炼为例）
+EMBEDDING_API_KEY=替换为你的百炼密钥
+EMBEDDING_MODEL=text-embedding-v4
+EMBEDDING_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
+EMBEDDING_DIM=1024
+
+RERANK_API_KEY=替换为你的百炼密钥
+RERANK_MODEL=qwen3-rerank
+RERANK_API_URL=https://dashscope.aliyuncs.com/compatible-api/v1/reranks
+RERANK_ON_FAILURE=rrf
+
+# 可选：留空时自动降级本地 pypdf 解析
+MINERU_TOKEN=
+
+# 公网防盗刷守卫（可选，以下为内置默认值）
+GUARD_CHAT_MAX_CHARS=500
+GUARD_CHAT_IP_PER_MIN=8
+GUARD_CHAT_USER_PER_MIN=10
+GUARD_CHAT_DAILY_QUOTA=200
+GUARD_CHAT_MAX_CONCURRENT=4
+GUARD_AUTH_IP_PER_MIN=20
+GUARD_ALLOWED_HOSTS=
+GUARD_TRUST_PROXY=true
+```
+
+### 2. 启动单容器 PostgreSQL + pgvector
 
 ```powershell
 docker compose --env-file deploy/.env -f deploy/docker-compose.yml up -d
 ```
 
-第一次启动 PostgreSQL 时，Compose 会运行 `deploy/postgres/init/` 中的 SQL，创建业务表、Agent 表和演示产品数据。PostgreSQL 数据保存在 Docker volume 中；已有数据卷时，初始化 SQL 不会再次执行。
+首次启动会自动执行 `deploy/postgres/init/` 下的 3 个 SQL 脚本，建好业务表、示例产品、Agent 会话表以及 `child_chunks`（`vector(1024)` + HNSW 索引）。
 
-### 2. 安装 Python 依赖并启动后端
-
-在仓库根目录执行：
+### 3. 安装依赖并启动后端
 
 ```powershell
 uv sync
 Set-Location agent-service
-uv run --project .. uvicorn app.main:app --reload --host 127.0.0.1 --port 8001
+# 通过 python -m app.main 启动（Windows 下自动启用 SelectorEventLoop 以兼容 psycopg）
+uv run --project .. python -m app.main
 ```
 
-后端 API 文档：<http://127.0.0.1:8001/docs>
+- 健康检查：<http://127.0.0.1:8001/healthy>
+- 接口文档（仅 `APP_DEBUG=true` 时开启）：<http://127.0.0.1:8001/docs>
 
-健康检查：<http://127.0.0.1:8001/healthy>
+### 4. 启动前端
 
-### 3. 安装前端依赖并启动前端
-
-另开终端，在仓库根目录执行：
+另开终端：
 
 ```powershell
 Set-Location frontend
@@ -145,53 +192,67 @@ npm ci
 npm run dev
 ```
 
-打开 <http://localhost:5173>。Vite 默认把 `/api` 请求代理到 `http://127.0.0.1:8001`。如后端地址不同，可在 `frontend/.env.local` 中设置：
+打开 <http://127.0.0.1:5173>。前端开发服务器默认代理 `/api` 到 `http://127.0.0.1:8001`；如需覆盖，复制 `frontend/.env.example` 为 `frontend/.env.local`。
 
-```dotenv
-VITE_BACKEND_HOST=127.0.0.1
-VITE_BACKEND_PORT=8001
-```
+---
 
-## 构建保险条款知识库
+## 条款入库、评测与测试
 
-1. 准备有权使用的保险产品条款 PDF，放入 `agent-service/data/kb/`。
-2. 确认 PDF 文件名与 PostgreSQL `products` 表中对应产品的 `clause_name` 完全一致。
-3. 启动 PostgreSQL、Milvus 和 rerank-proxy，并确认后端 `.env` 中的 MinerU、聊天模型和 Embedding 配置有效。
-4. 在仓库根目录运行：
+1. 将有权使用的保险条款 PDF 放入 `agent-service/data/kb/`，文件名需与 PostgreSQL `products.clause_name` 一致。
+2. 执行离线解析与入库（按 `product_id` 单事务原子替换）：
 
 ```powershell
 Set-Location agent-service
 uv run --project .. python -m app.scripts.ingest_rag
 ```
 
-导入脚本会读取数据库中的产品记录，解析对应条款文件并写入知识库。`data/` 已被 Git 忽略；条款 PDF 和生成的数据需要在本地准备。
+3. 运行 30 条检索消融评测：
+
+```powershell
+uv run --project .. python -m evals.run_retrieval_eval
+```
+
+4. 运行公网防盗刷守卫单元测试（无需连接数据库或外部 API）：
+
+```powershell
+uv run --project .. python -m unittest tests.test_guard -v
+```
+
+---
+
+## 生产 2C2G 原生部署参考
+
+在 2 核 2 GB 的 Ubuntu 22.04 服务器上，推荐**停用 Docker 引擎、采用宿主机原生服务**并配合 2 GB Swap：
+
+1. **PostgreSQL 16 + pgvector**：引入 [`deploy/postgres/postgresql-2c2g.conf`](deploy/postgres/postgresql-2c2g.conf)（`listen_addresses = 'localhost'`、`shared_buffers = 128MB`、`work_mem = 4MB`），从本地 `pg_dump` 恢复已入库数据。
+2. **FastAPI 单进程服务**：使用 [`deploy/systemd/anxinbao-agent.service`](deploy/systemd/anxinbao-agent.service)（单 worker、`MemoryMax=512M`、`.env` 权限 `chmod 600`、`APP_DEBUG=false`、配置 `GUARD_ALLOWED_HOSTS`）。
+3. **前端构建与 Nginx**：构建时可通过 `VITE_GITHUB_URL` 与 `VITE_DOCS_URL` 注入页脚互链；使用 [`deploy/nginx/anxinbao.conf`](deploy/nginx/anxinbao.conf) 配置 `default_server return 444` 防反代、`Origin` 校验、IP 限流与 SSE `proxy_buffering off`。
+4. **防火墙与平台兜底**：仅放行 TCP `80` / `22`（严禁暴露 `5432` / `8001`）；模型平台仅保留小额余额并关闭自动续费。
+
+---
 
 ## 主要 API
 
-后端默认监听 `http://127.0.0.1:8001`，Swagger 文档可查看完整请求与响应格式。
+完整鉴权与用户隔离约定见 [`docs/user-auth.md`](docs/user-auth.md)。受保护接口均使用 `Authorization: Bearer <access_token>`。
 
-| 方法 | 路径 | 说明 |
-| --- | --- | --- |
-| `GET` | `/healthy` | 健康检查 |
-| `GET` | `/api/v1/products` | 查询产品，可使用 `category` 筛选 |
-| `GET` | `/api/v1/products/candidates` | 按类别和最低保费查询候选产品 |
-| `POST` | `/api/v1/chat-threads` | 创建会话 |
-| `GET` | `/api/v1/chat-threads` | 查询用户会话 |
-| `GET` | `/api/v1/chat-threads/{thread_id}/messages` | 查询会话历史 |
-| `PATCH` | `/api/v1/chat-threads/{thread_id}` | 修改会话标题 |
-| `DELETE` | `/api/v1/chat-threads/{thread_id}` | 删除会话 |
-| `POST` | `/api/v1/chat` | 发送消息并接收 SSE 流式回复 |
+| 方法 | 路径 | 鉴权 | 说明 |
+| --- | --- | --- | --- |
+| `GET` | `/healthy` | 公开 | 健康检查 |
+| `GET` | `/api/v1/products` | 公开 | 查询产品列表（支持 `category` 筛选） |
+| `POST` | `/api/v1/auth/register` | 公开（限流） | 注册账号 |
+| `POST` | `/api/v1/auth/login` | 公开（限流） | 用户名密码登录 |
+| `POST` | `/api/v1/auth/demo` | 公开（限流） | 一键体验演示账号登录 |
+| `GET` | `/api/v1/auth/me` | Bearer | 查询当前登录用户 |
+| `POST` | `/api/v1/chat-threads` | Bearer | 创建会话 |
+| `GET` | `/api/v1/chat-threads` | Bearer | 查询本人会话列表 |
+| `GET` | `/api/v1/chat-threads/{thread_id}/messages` | Bearer | 查询本人会话历史 |
+| `PATCH` | `/api/v1/chat-threads/{thread_id}` | Bearer | 重命名本人会话 |
+| `DELETE` | `/api/v1/chat-threads/{thread_id}` | Bearer | 删除本人会话 |
+| `POST` | `/api/v1/chat` | Bearer（限流/熔断） | 发送提问并接收 SSE 流式回复 |
 
-会话相关接口需要 `x-user-id` 请求头。聊天请求包含 `thread_id` 和 `message`，具体字段及错误响应以 `/docs` 为准。
+---
 
-## 常见问题
+## 许可证与联系
 
-- **后端启动时报环境变量缺失**：检查 `agent-service/.env`，确认必需的模型、MinerU 和 Embedding 配置已填写。
-- **Milvus 容器无法启动**：确认已按 `deploy/milvus/README.md` 准备被 Compose 挂载的 `deploy/milvus/milvus.yaml`。
-- **数据库连接失败**：确认 PostgreSQL 容器健康，并检查后端 `DB_*` 与 Compose 的 `POSTGRES_*` 配置一致。
-- **条款导入时报文件不存在**：确认 PDF 位于 `agent-service/data/kb/`，且文件名与产品记录的 `clause_name` 一致。
-- **条款问答没有检索结果**：确认已运行导入脚本、Milvus 中存在 `insurance_collection`，并检查产品 ID 与条款数据对应。
-
-## 许可证
-
-本项目采用仓库中的 [LICENSE](LICENSE)。
+- 本项目采用 [MIT License](LICENSE)，版权归 `LiangJun Ye` 所有。
+- 项目交流与反馈：[`1541241510@qq.com`](mailto:1541241510@qq.com)

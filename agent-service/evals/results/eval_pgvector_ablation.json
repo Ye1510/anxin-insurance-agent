@@ -1,0 +1,1123 @@
+{
+  "generated_at": "2026-12-25 15:52:16",
+  "summary": {
+    "dense_only": {
+      "n_cases": 30,
+      "child_recall@1": 0.8,
+      "child_recall@3": 0.9,
+      "child_recall@5": 0.9667,
+      "child_mrr@10": 0.8667,
+      "parent_recall@1": 0.9,
+      "parent_recall@3": 0.9667,
+      "parent_recall@5": 1.0,
+      "parent_mrr@10": 0.9417,
+      "latency_p50_ms": 152.5,
+      "latency_p95_ms": 315.6
+    },
+    "hybrid_rrf": {
+      "n_cases": 30,
+      "child_recall@1": 0.8667,
+      "child_recall@3": 0.9667,
+      "child_recall@5": 1.0,
+      "child_mrr@10": 0.9194,
+      "parent_recall@1": 0.9333,
+      "parent_recall@3": 1.0,
+      "parent_recall@5": 1.0,
+      "parent_mrr@10": 0.9667,
+      "latency_p50_ms": 167.6,
+      "latency_p95_ms": 504.9
+    },
+    "hybrid_rerank": {
+      "n_cases": 30,
+      "child_recall@1": 0.9667,
+      "child_recall@3": 1.0,
+      "child_recall@5": 1.0,
+      "child_mrr@10": 0.9778,
+      "parent_recall@1": 0.9667,
+      "parent_recall@3": 1.0,
+      "parent_recall@5": 1.0,
+      "parent_mrr@10": 0.9833,
+      "latency_p50_ms": 516.6,
+      "latency_p95_ms": 653.9
+    }
+  },
+  "details": {
+    "dense_only": [
+      {
+        "case_id": "C01",
+        "product_id": 1,
+        "query": "这款少儿重疾险哪些情形属于责任免除不赔付？",
+        "child_rank": 6,
+        "parent_rank": 2,
+        "latency_ms": 2348.6,
+        "top1_parent_path": [
+          "信美人寿相互保险社",
+          "信美相互互联网星辰守护B 款少儿重大疾病保险条款"
+        ]
+      },
+      {
+        "case_id": "C02",
+        "product_id": 1,
+        "query": "严重阿尔茨海默病的诊断需要满足哪些条件？",
+        "child_rank": 4,
+        "parent_rank": 1,
+        "latency_ms": 145.3,
+        "top1_parent_path": [
+          "信美人寿相互保险社",
+          "8.3.24 中度阿尔茨海默病"
+        ]
+      },
+      {
+        "case_id": "C03",
+        "product_id": 1,
+        "query": "重症急性坏死性筋膜炎必须满足哪三个条件？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 138.5,
+        "top1_parent_path": [
+          "信美人寿相互保险社",
+          "8.1.37 重症急性坏死性筋膜炎"
+        ]
+      },
+      {
+        "case_id": "C04",
+        "product_id": 2,
+        "query": "达尔文12号的等待期是多久？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 151.7,
+        "top1_parent_path": [
+          "复星联合优选 K 重大疾病保险（互联网）条款",
+          "2.3.1 等待期"
+        ]
+      },
+      {
+        "case_id": "C05",
+        "product_id": 2,
+        "query": "轻度疾病保险金按基本保险金额的百分之多少赔付？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 144.4,
+        "top1_parent_path": [
+          "复星联合优选 K 重大疾病保险（互联网）条款",
+          "（3）首次轻度疾病关爱保险金"
+        ]
+      },
+      {
+        "case_id": "C06",
+        "product_id": 2,
+        "query": "身故或全残保险金在什么情况下责任免除？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 189.1,
+        "top1_parent_path": [
+          "复星联合优选 K 重大疾病保险（互联网）条款",
+          "2.4.1 身故或全残 保险金责任 免除"
+        ]
+      },
+      {
+        "case_id": "C07",
+        "product_id": 3,
+        "query": "这款重疾险的等待期是多少天？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 130.3,
+        "top1_parent_path": [
+          "复星联合医联有盟重大疾病保险（互联网）条款",
+          "2.3.1 等待期"
+        ]
+      },
+      {
+        "case_id": "C08",
+        "product_id": 3,
+        "query": "除身故或全残外，其他保险金有哪些责任免除？",
+        "child_rank": 3,
+        "parent_rank": 1,
+        "latency_ms": 168.0,
+        "top1_parent_path": [
+          "复星联合医联有盟重大疾病保险（互联网）条款",
+          "2.4.2 除身故或全残保险金外其他保险金责任免除"
+        ]
+      },
+      {
+        "case_id": "C09",
+        "product_id": 3,
+        "query": "确诊重大疾病后如何豁免后续保费？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 146.0,
+        "top1_parent_path": [
+          "复星联合医联有盟重大疾病保险（互联网）条款",
+          "2.3.3.2 重大疾病豁免保险费"
+        ]
+      },
+      {
+        "case_id": "C10",
+        "product_id": 4,
+        "query": "保险合同的免赔额和赔付比例在哪里约定？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 150.5,
+        "top1_parent_path": [
+          "复星联合优选二号长期住院医疗保险（费率可调）（互联网）条款",
+          "2.6 免赔额"
+        ]
+      },
+      {
+        "case_id": "C11",
+        "product_id": 4,
+        "query": "长期医疗险费率调整按什么方式分组？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 129.4,
+        "top1_parent_path": [
+          "复星联合优选二号长期住院医疗保险（费率可调）（互联网）条款",
+          "4.3 保险费率调整 本产品为费率可调的长期医疗保险产品，在保证续保期间内保险费率可能调整。"
+        ]
+      },
+      {
+        "case_id": "C12",
+        "product_id": 4,
+        "query": "重大疾病住院医疗保险金的赔付条件是什么？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 152.8,
+        "top1_parent_path": [
+          "复星联合优选二号长期住院医疗保险（费率可调）（互联网）条款",
+          "2.8.7 重大疾病康复医 疗 保 险 金（可选）",
+          "（四）处方中所列明的药品是在本公司认可的药店购买的药品。"
+        ]
+      },
+      {
+        "case_id": "C13",
+        "product_id": 5,
+        "query": "发生保险事故后应该在几天内通知保险公司？",
+        "child_rank": 2,
+        "parent_rank": 1,
+        "latency_ms": 187.4,
+        "top1_parent_path": [
+          "复星联合优选二号长期住院医疗保险（费率可调）（互联网）条款",
+          "3 保险金申请"
+        ]
+      },
+      {
+        "case_id": "C14",
+        "product_id": 5,
+        "query": "除了一般责任免除外还有哪些其他责任免除条款？",
+        "child_rank": 2,
+        "parent_rank": 2,
+        "latency_ms": 166.0,
+        "top1_parent_path": [
+          "复星联合优选二号长期住院医疗保险（费率可调）（互联网）条款",
+          "2.10 责任免除"
+        ]
+      },
+      {
+        "case_id": "C15",
+        "product_id": 6,
+        "query": "尊享e生2026版的等待期是什么含义，等待期内出险赔吗？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 163.9,
+        "top1_parent_path": [
+          "众安在线财产保险股份有限公司个人医疗保险条款（互联网 2025版）注册号：C00017932512025120573893",
+          "四、等待期"
+        ]
+      },
+      {
+        "case_id": "C16",
+        "product_id": 6,
+        "query": "一般医疗及外购药械费用医疗保险金包含哪些必选责任？",
+        "child_rank": 4,
+        "parent_rank": 4,
+        "latency_ms": 200.9,
+        "top1_parent_path": [
+          "众安在线财产保险股份有限公司个人医疗保险条款（互联网 2025版）注册号：C00017932512025120573893",
+          "二十七、外购药品及外购医疗器械费用"
+        ]
+      },
+      {
+        "case_id": "C17",
+        "product_id": 6,
+        "query": "恶性肿瘤质子重离子治疗需要在哪些医疗机构进行？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 215.8,
+        "top1_parent_path": [
+          "众安在线财产保险股份有限公司个人医疗保险条款（互联网 2025版）注册号：C00017932512025120573893",
+          "四十七、恶性肿瘤质子重离子医疗费用"
+        ]
+      },
+      {
+        "case_id": "C18",
+        "product_id": 7,
+        "query": "分红险的保单红利是否保证分配？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 152.2,
+        "top1_parent_path": [
+          "中英人寿福满佳 C款（悦享版）终身寿险（分红型）",
+          "3.1 红利的分配"
+        ]
+      },
+      {
+        "case_id": "C19",
+        "product_id": 7,
+        "query": "被保险人在18周岁前身故如何给付身故保险金？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 397.2,
+        "top1_parent_path": [
+          "中英人寿福满佳 C款（悦享版）终身寿险（分红型）",
+          "1. 身故保险金"
+        ]
+      },
+      {
+        "case_id": "C20",
+        "product_id": 7,
+        "query": "福满佳C款的责任免除包含哪些情形？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 135.9,
+        "top1_parent_path": [
+          "中英人寿福满佳 C款（悦享版）终身寿险（分红型）",
+          "2.2 责任免除"
+        ]
+      },
+      {
+        "case_id": "C21",
+        "product_id": 8,
+        "query": "基本保险金额如何确定，能不能申请减保？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 174.0,
+        "top1_parent_path": []
+      },
+      {
+        "case_id": "C22",
+        "product_id": 8,
+        "query": "太保福有余2025的犹豫期是几天，退保扣除什么费用？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 127.7,
+        "top1_parent_path": [
+          "太保福有余（2025）终身寿险（分红型）条款",
+          "1． 您与我们订立的合同"
+        ]
+      },
+      {
+        "case_id": "C23",
+        "product_id": 9,
+        "query": "分期交费到期未交费时宽限期有多长？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 144.7,
+        "top1_parent_path": [
+          "第九条 宽限期"
+        ]
+      },
+      {
+        "case_id": "C24",
+        "product_id": 9,
+        "query": "签收合同后犹豫期退保扣除多少工本费？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 163.8,
+        "top1_parent_path": [
+          "第十六条 犹豫期"
+        ]
+      },
+      {
+        "case_id": "C25",
+        "product_id": 9,
+        "query": "什么是保险单的现金价值？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 162.6,
+        "top1_parent_path": [
+          "第十八条 现金价值"
+        ]
+      },
+      {
+        "case_id": "C26",
+        "product_id": 10,
+        "query": "遭受意外伤害后多少天内身故可以赔付身故保险金？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 154.0,
+        "top1_parent_path": [
+          "四、投保人身份证明或投保单位证明。",
+          "（一）身故保险责任"
+        ]
+      },
+      {
+        "case_id": "C27",
+        "product_id": 10,
+        "query": "投保人想解除合同退保需要提供哪些证明资料？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 135.9,
+        "top1_parent_path": [
+          "四、投保人身份证明或投保单位证明。"
+        ]
+      },
+      {
+        "case_id": "C28",
+        "product_id": 11,
+        "query": "受益人故意造成被保险人死亡会丧失受益权吗？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 154.7,
+        "top1_parent_path": [
+          "注册号：C00001432312022062408591",
+          "一、身故保险金受益人",
+          "（三）受益人依法丧失受益权或者放弃受益权，没有其他受益人的。"
+        ]
+      },
+      {
+        "case_id": "C29",
+        "product_id": 12,
+        "query": "学平险的被保险人年龄和在校要求是什么？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 144.6,
+        "top1_parent_path": [
+          "中国人民财产保险股份有限公司学生、幼儿意外伤害保险（互联网专属）条款注册号：C00000232312022011201611",
+          "1.3 被保险人"
+        ]
+      },
+      {
+        "case_id": "C30",
+        "product_id": 12,
+        "query": "哪些情形导致意外身故或伤残时学平险不承担赔付责任？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 130.9,
+        "top1_parent_path": [
+          "中国人民财产保险股份有限公司学生、幼儿意外伤害保险（互联网专属）条款注册号：C00000232312022011201611",
+          "2.2 责任免除"
+        ]
+      }
+    ],
+    "hybrid_rrf": [
+      {
+        "case_id": "C01",
+        "product_id": 1,
+        "query": "这款少儿重疾险哪些情形属于责任免除不赔付？",
+        "child_rank": 2,
+        "parent_rank": 2,
+        "latency_ms": 847.7,
+        "top1_parent_path": [
+          "信美人寿相互保险社",
+          "信美相互互联网星辰守护B 款少儿重大疾病保险条款"
+        ]
+      },
+      {
+        "case_id": "C02",
+        "product_id": 1,
+        "query": "严重阿尔茨海默病的诊断需要满足哪些条件？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 163.3,
+        "top1_parent_path": [
+          "信美人寿相互保险社",
+          "8.3.24 中度阿尔茨海默病"
+        ]
+      },
+      {
+        "case_id": "C03",
+        "product_id": 1,
+        "query": "重症急性坏死性筋膜炎必须满足哪三个条件？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 178.7,
+        "top1_parent_path": [
+          "信美人寿相互保险社",
+          "8.1.37 重症急性坏死性筋膜炎"
+        ]
+      },
+      {
+        "case_id": "C04",
+        "product_id": 2,
+        "query": "达尔文12号的等待期是多久？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 316.7,
+        "top1_parent_path": [
+          "复星联合优选 K 重大疾病保险（互联网）条款",
+          "2.3.1 等待期"
+        ]
+      },
+      {
+        "case_id": "C05",
+        "product_id": 2,
+        "query": "轻度疾病保险金按基本保险金额的百分之多少赔付？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 153.7,
+        "top1_parent_path": [
+          "复星联合优选 K 重大疾病保险（互联网）条款",
+          "本合同提供保障的轻度疾病共有 45种，名单详见本保险条款附表三。"
+        ]
+      },
+      {
+        "case_id": "C06",
+        "product_id": 2,
+        "query": "身故或全残保险金在什么情况下责任免除？",
+        "child_rank": 3,
+        "parent_rank": 1,
+        "latency_ms": 153.9,
+        "top1_parent_path": [
+          "复星联合优选 K 重大疾病保险（互联网）条款",
+          "2.4.1 身故或全残 保险金责任 免除"
+        ]
+      },
+      {
+        "case_id": "C07",
+        "product_id": 3,
+        "query": "这款重疾险的等待期是多少天？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 265.7,
+        "top1_parent_path": [
+          "复星联合医联有盟重大疾病保险（互联网）条款",
+          "2.3.1 等待期"
+        ]
+      },
+      {
+        "case_id": "C08",
+        "product_id": 3,
+        "query": "除身故或全残外，其他保险金有哪些责任免除？",
+        "child_rank": 4,
+        "parent_rank": 1,
+        "latency_ms": 156.7,
+        "top1_parent_path": [
+          "复星联合医联有盟重大疾病保险（互联网）条款",
+          "2.4.2 除身故或全残保险金外其他保险金责任免除"
+        ]
+      },
+      {
+        "case_id": "C09",
+        "product_id": 3,
+        "query": "确诊重大疾病后如何豁免后续保费？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 122.3,
+        "top1_parent_path": [
+          "复星联合医联有盟重大疾病保险（互联网）条款",
+          "2.3.3.2 重大疾病豁免保险费"
+        ]
+      },
+      {
+        "case_id": "C10",
+        "product_id": 4,
+        "query": "保险合同的免赔额和赔付比例在哪里约定？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 302.3,
+        "top1_parent_path": [
+          "复星联合优选二号长期住院医疗保险（费率可调）（互联网）条款",
+          "2.6 免赔额"
+        ]
+      },
+      {
+        "case_id": "C11",
+        "product_id": 4,
+        "query": "长期医疗险费率调整按什么方式分组？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 143.6,
+        "top1_parent_path": [
+          "复星联合优选二号长期住院医疗保险（费率可调）（互联网）条款",
+          "4.3 保险费率调整 本产品为费率可调的长期医疗保险产品，在保证续保期间内保险费率可能调整。"
+        ]
+      },
+      {
+        "case_id": "C12",
+        "product_id": 4,
+        "query": "重大疾病住院医疗保险金的赔付条件是什么？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 142.7,
+        "top1_parent_path": [
+          "复星联合优选二号长期住院医疗保险（费率可调）（互联网）条款",
+          "2.8.7 重大疾病康复医 疗 保 险 金（可选）",
+          "（四）处方中所列明的药品是在本公司认可的药店购买的药品。"
+        ]
+      },
+      {
+        "case_id": "C13",
+        "product_id": 5,
+        "query": "发生保险事故后应该在几天内通知保险公司？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 637.6,
+        "top1_parent_path": [
+          "复星联合优选二号长期住院医疗保险（费率可调）（互联网）条款",
+          "3 保险金申请"
+        ]
+      },
+      {
+        "case_id": "C14",
+        "product_id": 5,
+        "query": "除了一般责任免除外还有哪些其他责任免除条款？",
+        "child_rank": 2,
+        "parent_rank": 2,
+        "latency_ms": 129.6,
+        "top1_parent_path": [
+          "复星联合优选二号长期住院医疗保险（费率可调）（互联网）条款",
+          "2.10 责任免除"
+        ]
+      },
+      {
+        "case_id": "C15",
+        "product_id": 6,
+        "query": "尊享e生2026版的等待期是什么含义，等待期内出险赔吗？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 342.7,
+        "top1_parent_path": [
+          "众安在线财产保险股份有限公司个人医疗保险条款（互联网 2025版）注册号：C00017932512025120573893",
+          "四、等待期"
+        ]
+      },
+      {
+        "case_id": "C16",
+        "product_id": 6,
+        "query": "一般医疗及外购药械费用医疗保险金包含哪些必选责任？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 134.5,
+        "top1_parent_path": [
+          "众安在线财产保险股份有限公司个人医疗保险条款（互联网 2025版）注册号：C00017932512025120573893",
+          "（一）一般医疗及外购药械费用医疗保险金（必选）"
+        ]
+      },
+      {
+        "case_id": "C17",
+        "product_id": 6,
+        "query": "恶性肿瘤质子重离子治疗需要在哪些医疗机构进行？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 172.0,
+        "top1_parent_path": [
+          "众安在线财产保险股份有限公司个人医疗保险条款（互联网 2025版）注册号：C00017932512025120573893",
+          "四十七、恶性肿瘤质子重离子医疗费用"
+        ]
+      },
+      {
+        "case_id": "C18",
+        "product_id": 7,
+        "query": "分红险的保单红利是否保证分配？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 210.0,
+        "top1_parent_path": [
+          "中英人寿福满佳 C款（悦享版）终身寿险（分红型）",
+          "3.1 红利的分配"
+        ]
+      },
+      {
+        "case_id": "C19",
+        "product_id": 7,
+        "query": "被保险人在18周岁前身故如何给付身故保险金？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 193.5,
+        "top1_parent_path": [
+          "中英人寿福满佳 C款（悦享版）终身寿险（分红型）",
+          "1. 身故保险金"
+        ]
+      },
+      {
+        "case_id": "C20",
+        "product_id": 7,
+        "query": "福满佳C款的责任免除包含哪些情形？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 180.2,
+        "top1_parent_path": [
+          "中英人寿福满佳 C款（悦享版）终身寿险（分红型）",
+          "2.2 责任免除"
+        ]
+      },
+      {
+        "case_id": "C21",
+        "product_id": 8,
+        "query": "基本保险金额如何确定，能不能申请减保？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 176.0,
+        "top1_parent_path": [
+          "太保福有余（2025）终身寿险（分红型）条款",
+          "2． 我们提供的保障"
+        ]
+      },
+      {
+        "case_id": "C22",
+        "product_id": 8,
+        "query": "太保福有余2025的犹豫期是几天，退保扣除什么费用？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 138.8,
+        "top1_parent_path": [
+          "太保福有余（2025）终身寿险（分红型）条款",
+          "1． 您与我们订立的合同"
+        ]
+      },
+      {
+        "case_id": "C23",
+        "product_id": 9,
+        "query": "分期交费到期未交费时宽限期有多长？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 161.3,
+        "top1_parent_path": [
+          "第九条 宽限期"
+        ]
+      },
+      {
+        "case_id": "C24",
+        "product_id": 9,
+        "query": "签收合同后犹豫期退保扣除多少工本费？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 137.1,
+        "top1_parent_path": [
+          "第十六条 犹豫期"
+        ]
+      },
+      {
+        "case_id": "C25",
+        "product_id": 9,
+        "query": "什么是保险单的现金价值？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 162.7,
+        "top1_parent_path": [
+          "第十八条 现金价值"
+        ]
+      },
+      {
+        "case_id": "C26",
+        "product_id": 10,
+        "query": "遭受意外伤害后多少天内身故可以赔付身故保险金？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 179.1,
+        "top1_parent_path": [
+          "四、投保人身份证明或投保单位证明。",
+          "（一）身故保险责任"
+        ]
+      },
+      {
+        "case_id": "C27",
+        "product_id": 10,
+        "query": "投保人想解除合同退保需要提供哪些证明资料？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 155.2,
+        "top1_parent_path": [
+          "注册号：C00001432312022062408591",
+          "第七条 合同解除与终止"
+        ]
+      },
+      {
+        "case_id": "C28",
+        "product_id": 11,
+        "query": "受益人故意造成被保险人死亡会丧失受益权吗？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 172.0,
+        "top1_parent_path": [
+          "注册号：C00001432312022062408591",
+          "一、身故保险金受益人",
+          "（三）受益人依法丧失受益权或者放弃受益权，没有其他受益人的。"
+        ]
+      },
+      {
+        "case_id": "C29",
+        "product_id": 12,
+        "query": "学平险的被保险人年龄和在校要求是什么？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 174.2,
+        "top1_parent_path": [
+          "中国人民财产保险股份有限公司学生、幼儿意外伤害保险（互联网专属）条款注册号：C00000232312022011201611",
+          "1.3 被保险人"
+        ]
+      },
+      {
+        "case_id": "C30",
+        "product_id": 12,
+        "query": "哪些情形导致意外身故或伤残时学平险不承担赔付责任？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 146.3,
+        "top1_parent_path": [
+          "中国人民财产保险股份有限公司学生、幼儿意外伤害保险（互联网专属）条款注册号：C00000232312022011201611",
+          "2.2 责任免除"
+        ]
+      }
+    ],
+    "hybrid_rerank": [
+      {
+        "case_id": "C01",
+        "product_id": 1,
+        "query": "这款少儿重疾险哪些情形属于责任免除不赔付？",
+        "child_rank": 3,
+        "parent_rank": 2,
+        "latency_ms": 528.3,
+        "top1_parent_path": [
+          "信美人寿相互保险社",
+          "信美相互互联网星辰守护B 款少儿重大疾病保险条款"
+        ]
+      },
+      {
+        "case_id": "C02",
+        "product_id": 1,
+        "query": "严重阿尔茨海默病的诊断需要满足哪些条件？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 581.4,
+        "top1_parent_path": [
+          "信美人寿相互保险社",
+          "8.3.24 中度阿尔茨海默病"
+        ]
+      },
+      {
+        "case_id": "C03",
+        "product_id": 1,
+        "query": "重症急性坏死性筋膜炎必须满足哪三个条件？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 543.3,
+        "top1_parent_path": [
+          "信美人寿相互保险社",
+          "8.1.37 重症急性坏死性筋膜炎"
+        ]
+      },
+      {
+        "case_id": "C04",
+        "product_id": 2,
+        "query": "达尔文12号的等待期是多久？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 477.7,
+        "top1_parent_path": [
+          "复星联合优选 K 重大疾病保险（互联网）条款",
+          "2.3.1 等待期"
+        ]
+      },
+      {
+        "case_id": "C05",
+        "product_id": 2,
+        "query": "轻度疾病保险金按基本保险金额的百分之多少赔付？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 649.7,
+        "top1_parent_path": [
+          "复星联合优选 K 重大疾病保险（互联网）条款",
+          "本合同提供保障的轻度疾病共有 45种，名单详见本保险条款附表三。"
+        ]
+      },
+      {
+        "case_id": "C06",
+        "product_id": 2,
+        "query": "身故或全残保险金在什么情况下责任免除？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 534.5,
+        "top1_parent_path": [
+          "复星联合优选 K 重大疾病保险（互联网）条款",
+          "2.4.1 身故或全残 保险金责任 免除"
+        ]
+      },
+      {
+        "case_id": "C07",
+        "product_id": 3,
+        "query": "这款重疾险的等待期是多少天？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 519.3,
+        "top1_parent_path": [
+          "复星联合医联有盟重大疾病保险（互联网）条款",
+          "2.3.1 等待期"
+        ]
+      },
+      {
+        "case_id": "C08",
+        "product_id": 3,
+        "query": "除身故或全残外，其他保险金有哪些责任免除？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 518.2,
+        "top1_parent_path": [
+          "复星联合医联有盟重大疾病保险（互联网）条款",
+          "2.4.2 除身故或全残保险金外其他保险金责任免除"
+        ]
+      },
+      {
+        "case_id": "C09",
+        "product_id": 3,
+        "query": "确诊重大疾病后如何豁免后续保费？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 536.6,
+        "top1_parent_path": [
+          "复星联合医联有盟重大疾病保险（互联网）条款",
+          "2.3.3.2 重大疾病豁免保险费"
+        ]
+      },
+      {
+        "case_id": "C10",
+        "product_id": 4,
+        "query": "保险合同的免赔额和赔付比例在哪里约定？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 534.2,
+        "top1_parent_path": [
+          "复星联合优选二号长期住院医疗保险（费率可调）（互联网）条款",
+          "2.6 免赔额"
+        ]
+      },
+      {
+        "case_id": "C11",
+        "product_id": 4,
+        "query": "长期医疗险费率调整按什么方式分组？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 474.6,
+        "top1_parent_path": [
+          "复星联合优选二号长期住院医疗保险（费率可调）（互联网）条款",
+          "4.3 保险费率调整 本产品为费率可调的长期医疗保险产品，在保证续保期间内保险费率可能调整。"
+        ]
+      },
+      {
+        "case_id": "C12",
+        "product_id": 4,
+        "query": "重大疾病住院医疗保险金的赔付条件是什么？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 644.9,
+        "top1_parent_path": [
+          "复星联合优选二号长期住院医疗保险（费率可调）（互联网）条款",
+          "2.8.3 重大疾病住院医疗保险金"
+        ]
+      },
+      {
+        "case_id": "C13",
+        "product_id": 5,
+        "query": "发生保险事故后应该在几天内通知保险公司？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 465.3,
+        "top1_parent_path": [
+          "复星联合优选二号长期住院医疗保险（费率可调）（互联网）条款",
+          "3 保险金申请"
+        ]
+      },
+      {
+        "case_id": "C14",
+        "product_id": 5,
+        "query": "除了一般责任免除外还有哪些其他责任免除条款？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 423.9,
+        "top1_parent_path": [
+          "复星联合优选二号长期住院医疗保险（费率可调）（互联网）条款",
+          "2.10.2 其他责任免除"
+        ]
+      },
+      {
+        "case_id": "C15",
+        "product_id": 6,
+        "query": "尊享e生2026版的等待期是什么含义，等待期内出险赔吗？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 506.0,
+        "top1_parent_path": [
+          "众安在线财产保险股份有限公司个人医疗保险条款（互联网 2025版）注册号：C00017932512025120573893",
+          "四、等待期"
+        ]
+      },
+      {
+        "case_id": "C16",
+        "product_id": 6,
+        "query": "一般医疗及外购药械费用医疗保险金包含哪些必选责任？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 457.9,
+        "top1_parent_path": [
+          "众安在线财产保险股份有限公司个人医疗保险条款（互联网 2025版）注册号：C00017932512025120573893",
+          "第六条 保险责任"
+        ]
+      },
+      {
+        "case_id": "C17",
+        "product_id": 6,
+        "query": "恶性肿瘤质子重离子治疗需要在哪些医疗机构进行？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 657.3,
+        "top1_parent_path": [
+          "众安在线财产保险股份有限公司个人医疗保险条款（互联网 2025版）注册号：C00017932512025120573893",
+          "1.恶性肿瘤质子重离子医疗费用"
+        ]
+      },
+      {
+        "case_id": "C18",
+        "product_id": 7,
+        "query": "分红险的保单红利是否保证分配？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 495.0,
+        "top1_parent_path": [
+          "中英人寿福满佳 C款（悦享版）终身寿险（分红型）",
+          "3.1 红利的分配"
+        ]
+      },
+      {
+        "case_id": "C19",
+        "product_id": 7,
+        "query": "被保险人在18周岁前身故如何给付身故保险金？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 480.3,
+        "top1_parent_path": [
+          "中英人寿福满佳 C款（悦享版）终身寿险（分红型）",
+          "1. 身故保险金"
+        ]
+      },
+      {
+        "case_id": "C20",
+        "product_id": 7,
+        "query": "福满佳C款的责任免除包含哪些情形？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 499.1,
+        "top1_parent_path": [
+          "中英人寿福满佳 C款（悦享版）终身寿险（分红型）",
+          "2.2 责任免除"
+        ]
+      },
+      {
+        "case_id": "C21",
+        "product_id": 8,
+        "query": "基本保险金额如何确定，能不能申请减保？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 516.3,
+        "top1_parent_path": [
+          "太保福有余（2025）终身寿险（分红型）条款",
+          "2． 我们提供的保障"
+        ]
+      },
+      {
+        "case_id": "C22",
+        "product_id": 8,
+        "query": "太保福有余2025的犹豫期是几天，退保扣除什么费用？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 506.6,
+        "top1_parent_path": [
+          "太保福有余（2025）终身寿险（分红型）条款",
+          "1． 您与我们订立的合同"
+        ]
+      },
+      {
+        "case_id": "C23",
+        "product_id": 9,
+        "query": "分期交费到期未交费时宽限期有多长？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 459.9,
+        "top1_parent_path": [
+          "第九条 宽限期"
+        ]
+      },
+      {
+        "case_id": "C24",
+        "product_id": 9,
+        "query": "签收合同后犹豫期退保扣除多少工本费？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 584.1,
+        "top1_parent_path": [
+          "第十六条 犹豫期"
+        ]
+      },
+      {
+        "case_id": "C25",
+        "product_id": 9,
+        "query": "什么是保险单的现金价值？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 517.0,
+        "top1_parent_path": [
+          "第十八条 现金价值"
+        ]
+      },
+      {
+        "case_id": "C26",
+        "product_id": 10,
+        "query": "遭受意外伤害后多少天内身故可以赔付身故保险金？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 475.7,
+        "top1_parent_path": [
+          "四、投保人身份证明或投保单位证明。",
+          "（一）身故保险责任"
+        ]
+      },
+      {
+        "case_id": "C27",
+        "product_id": 10,
+        "query": "投保人想解除合同退保需要提供哪些证明资料？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 436.8,
+        "top1_parent_path": [
+          "四、投保人身份证明或投保单位证明。"
+        ]
+      },
+      {
+        "case_id": "C28",
+        "product_id": 11,
+        "query": "受益人故意造成被保险人死亡会丧失受益权吗？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 683.3,
+        "top1_parent_path": [
+          "注册号：C00001432312022062408591",
+          "一、身故保险金受益人",
+          "（三）受益人依法丧失受益权或者放弃受益权，没有其他受益人的。"
+        ]
+      },
+      {
+        "case_id": "C29",
+        "product_id": 12,
+        "query": "学平险的被保险人年龄和在校要求是什么？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 423.6,
+        "top1_parent_path": [
+          "中国人民财产保险股份有限公司学生、幼儿意外伤害保险（互联网专属）条款注册号：C00000232312022011201611",
+          "1.3 被保险人"
+        ]
+      },
+      {
+        "case_id": "C30",
+        "product_id": 12,
+        "query": "哪些情形导致意外身故或伤残时学平险不承担赔付责任？",
+        "child_rank": 1,
+        "parent_rank": 1,
+        "latency_ms": 586.4,
+        "top1_parent_path": [
+          "中国人民财产保险股份有限公司学生、幼儿意外伤害保险（互联网专属）条款注册号：C00000232312022011201611",
+          "2.2 责任免除"
+        ]
+      }
+    ]
+  }
+}

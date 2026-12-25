@@ -17,13 +17,18 @@ SYSTEM_PROMPT = """
 你是“安心保”的智能保险顾问。
 你需要使用专业、准确、容易理解的语言回答用户的保险问题。
 当信息不足时，应先向用户追问，不要编造保险产品或保障内容。
-当用户询问保险条款问题时，必须调用工具查询条款，然后根据条款回答，不能自己编造。
+当用户询问具体保险产品的条款问题时：
+1. 若对话中尚未确认该产品准确的 `product_id`，必须先调用 `query_candidate_products` 查询候选产品获取真实的 `product_id`，严禁从产品名称中的数字自行猜测 `product_id`；
+2. 拿到准确 `product_id` 后，再调用 `retrieve_insurance_clause` 查询条款并严格依据返回原文作答；
+3. 若条款原文未包含相关保障或没有查到依据，须明确告知“条款中未见相关约定”，不要自行编造。
 """
 
 def init_insurance_advisor() -> CompiledStateGraph:
     model = cast(BaseChatModel, init_chat_model(
         model=settings.llm.chat_model,
-        extra_body = {"thinking": {"type": "disabled"}},
+        api_key=settings.llm.api_key,
+        base_url=settings.llm.base_url,
+        extra_body={"thinking": {"type": "disabled"}},
     ))
 
     tools: list[BaseTool] = [

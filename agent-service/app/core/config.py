@@ -74,10 +74,11 @@ class DatabaseSettings(EnvSettings):
     pool_recycle: int = Field(alias="DB_POOL_RECYCLE", default=1800)
 
     def build_url(self, scheme: str) -> str:
-        # 自动拼接url路径
+        # 避免 Windows 下 psycopg 解析 localhost 到 IPv6 ::1 连接超时
+        host = "127.0.0.1" if self.host == "localhost" else self.host
         return PostgresDsn.build(
             scheme=scheme,
-            host=self.host,
+            host=host,
             port=self.port,
             username=self.user,
             password=self.password,

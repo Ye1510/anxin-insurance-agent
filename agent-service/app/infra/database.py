@@ -1,5 +1,4 @@
-from pgvector.asyncpg import register_vector
-from sqlalchemy import event, text
+from sqlalchemy import text
 
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
@@ -28,11 +27,6 @@ engine: AsyncEngine = create_async_engine(
     pool_recycle = settings.db.pool_recycle,
     pool_pre_ping = True,
 )
-
-
-@event.listens_for(engine.sync_engine, "connect")
-def _register_vector_type(dbapi_connection, connection_record) -> None:
-    dbapi_connection.run_async(register_vector)
 
 # 创建异步 Session 工厂
 AsyncSessionFactory = async_sessionmaker(

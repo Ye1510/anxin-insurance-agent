@@ -31,6 +31,7 @@ class ChitChatWorkflow:
         self.model = init_chat_model(
             model=settings.llm.chat_model,
             api_key=settings.llm.api_key,
+            base_url=settings.llm.base_url,
             extra_body={
                 "thinking": {
                     "type": "disabled",

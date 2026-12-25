@@ -25,14 +25,17 @@ class IntentRouter:
         model = init_chat_model(
             settings.llm.chat_model,
             api_key=settings.llm.api_key,
-            extra_body =  {
+            base_url=settings.llm.base_url,
+            extra_body={
                 "thinking": {
                     "type": "disabled",
                 }
             }
         )
 
-        self.model_with_structured_output = model.with_structured_output(RouteResult)
+        self.model_with_structured_output = model.with_structured_output(RouteResult).with_config(
+            {"tags": ["nostream"]}
+        )
 
     def route(
             self,

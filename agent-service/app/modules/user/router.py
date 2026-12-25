@@ -37,6 +37,16 @@ async def login(
         raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
 
 
+@router.post("/demo", response_model=LoginResponse)
+async def demo_login(
+    service: UserService = Depends(get_user_service),
+) -> LoginResponse:
+    try:
+        return await service.demo_login()
+    except ApplicationError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+
+
 @router.get("/me", response_model=UserResponse)
 async def me(user: CurrentUser) -> User:
     return user

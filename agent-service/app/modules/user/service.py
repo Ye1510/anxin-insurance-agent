@@ -5,7 +5,11 @@ from pwdlib.exceptions import UnknownHashError
 from app.core.config import settings
 from app.core.jwt import create_access_token
 from app.core.secrete import hash_password, verify_password
-from app.modules.user.exceptions import InvalidCredentialsError, UserConflictError
+from app.modules.user.exceptions import (
+    DemoLoginDisabledError,
+    InvalidCredentialsError,
+    UserConflictError,
+)
 from app.modules.user.models import User
 from app.modules.user.repository import UserRepository
 from app.modules.user.schemas import LoginRequest, LoginResponse, UserRegisterRequest
@@ -36,6 +40,34 @@ class UserService:
     async def login(self, request: LoginRequest) -> LoginResponse:
         user = await self.repository.get_by_username(request.username)
         if user is None or user.status != "active" or not self._verify_password(request, user):
+            raise InvalidCredentialsError()
+
+        return LoginResponse(
+            access_token=create_access_token(user.id),
+            expires_in=settings.jwt.access_token_expire_minutes * 60,
+            user=user,
+        )
+
+    async def demo_login(self) -> LoginResponse:
+        if not settings.app.enable_demo_login:
+            raise DemoLoginDisabledError()
+
+        user = await self.repository.get_by_username("demo")
+        if user is None:
+            try:
+                async with self.session.begin():
+                    user = User(
+                        username="demo",
+                        email="demo@example.com",
+                        password_hash="$argon2id$demo-login-only-disabled-password",
+                        display_name="演示体验用户",
+                        status="active",
+                    )
+                    await self.repository.add(user)
+            except IntegrityError:
+                user = await self.repository.get_by_username("demo")
+
+        if user is None or user.status != "active":
             raise InvalidCredentialsError()
 
         return LoginResponse(

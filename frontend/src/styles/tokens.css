@@ -1,0 +1,57 @@
+:root {
+  /* Fresh light-teal insurance palette + modern high-craft tokens */
+  --canvas: #f6fafa;
+  --surface: #ffffff;
+  --surface-soft: #f0f8f7;
+  --mint-50: #effaf8;
+  --mint-100: #d9f3ef;
+  --mint-200: #b2e6de;
+
+  --brand: #0d9488;
+  --brand-hover: #0f766e;
+  --brand-deep: #08685f;
+  --brand-ring: rgba(13, 148, 136, 0.16);
+
+  --ink: #142629;
+  --ink-soft: #364b4f;
+  --muted: #5d7276;
+  --line: #dce7e6;
+  --line-strong: #c2d6d4;
+  --accent-price: #e05236;
+  --error: #dc2626;
+
+  /* Harmonized light category tags */
+  --cat-medical-bg: #eaf8f6;
+  --cat-medical-fg: #087f73;
+  --cat-medical-bd: #bbe7e1;
+  --cat-critical-bg: #eef4ff;
+  --cat-critical-fg: #2558b8;
+  --cat-critical-bd: #c7dbff;
+  --cat-life-bg: #fef7e6;
+  --cat-life-fg: #b4690e;
+  --cat-life-bd: #f6dba2;
+  --cat-accident-bg: #fff2ec;
+  --cat-accident-fg: #c84b28;
+  --cat-accident-bd: #f7ccb9;
+
+  /* Clean modern sans-serif typography */
+  --font-display: Inter, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+  --font-sans: Inter, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+
+  /* Layout & radii */
+  --header-height: 66px;
+  --container-max: 1220px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 18px;
+
+  /* Restrained modern SaaS shadows */
+  --shadow-card-hover: 0 10px 26px rgba(13, 148, 136, 0.09);
+  --shadow-panel: 0 14px 38px rgba(20, 38, 41, 0.07);
+
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}

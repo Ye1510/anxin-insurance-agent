@@ -6,6 +6,7 @@ import {
   IdcardOutlined,
   PayCircleOutlined,
   SafetyCertificateOutlined,
+  UserOutlined,
 } from '@ant-design/icons';
 import { Alert, Button, Steps } from 'antd';
 import { useState } from 'react';
@@ -49,6 +50,10 @@ export function ApplicationPage({ session, onBack, onSessionExpired }: Applicati
         onSessionExpired();
         return;
       }
+      if (reason instanceof ApiError && reason.status === 404) {
+        setError('当前为精简演示环境，投保状态更新接口未启用');
+        return;
+      }
       setError(reason instanceof Error ? reason.message : '支付失败，请稍后重试');
     } finally {
       setPaying(false);
@@ -60,13 +65,25 @@ export function ApplicationPage({ session, onBack, onSessionExpired }: Applicati
   return (
     <div className="application-page">
       <header className="advisor-header">
-        <div className="brand">
-          <span className="brand__mark"><SafetyCertificateOutlined /></span>
-          <span><strong>保险服务平台</strong><small>投保流程</small></span>
+        <div className="advisor-header__left">
+          <div className="brand">
+            <span className="brand__mark" aria-hidden="true">
+              <SafetyCertificateOutlined />
+            </span>
+            <span className="brand__text">
+              <strong>安心保</strong>
+              <small>投保流程演示</small>
+            </span>
+          </div>
         </div>
-        <div>
-          <span>{session.user.displayName || session.user.username}</span>
-          <Button icon={<ArrowLeftOutlined />} onClick={onBack}>返回顾问</Button>
+        <div className="advisor-header__right">
+          <span className="user-pill">
+            <UserOutlined />
+            <span>{session.user.displayName || session.user.username}</span>
+          </span>
+          <Button icon={<ArrowLeftOutlined />} onClick={onBack}>
+            返回顾问
+          </Button>
         </div>
       </header>
 
@@ -75,7 +92,7 @@ export function ApplicationPage({ session, onBack, onSessionExpired }: Applicati
           <div>
             <span>当前产品</span>
             <h1>{productId ? `产品 ID：${productId}` : '未选择产品'}</h1>
-            <p>投保以页面流程为主，顾问负责解释条款、填写项和注意事项。</p>
+            <p>投保以页面流程为主，AI 顾问负责解释条款、填写项和注意事项。</p>
           </div>
         </section>
 

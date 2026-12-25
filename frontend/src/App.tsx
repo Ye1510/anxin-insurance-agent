@@ -176,7 +176,13 @@ export default function App() {
       initialAuthOpen={path === '/advisor' || path === '/apply'}
       onAuthenticated={authenticated}
       onLogout={logout}
-      onConsult={() => navigate('/advisor')}
+      onConsult={(initialQuestion) => {
+        if (initialQuestion) {
+          navigate(`/advisor?q=${encodeURIComponent(initialQuestion)}`);
+        } else {
+          navigate('/advisor');
+        }
+      }}
     />
   );
 }

@@ -1,13 +1,13 @@
 import type {
   AuthSession,
-  LoginInput,
-  RegisterInput,
-  UserSummary,
   ChatHistory,
   ChatThread,
   InsuranceCategory,
+  LoginInput,
   PlanInterrupt,
   Product,
+  RegisterInput,
+  UserSummary,
 } from './types';
 import { readSession } from './auth';
 
@@ -23,13 +23,18 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+interface ApiFetchOptions extends RequestInit {
+  auth?: boolean;
+}
+
+async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): Promise<T> {
+  const { auth = false, headers, ...init } = options;
   const response = await fetch(`${API_BASE}${path}`, {
     ...init,
-    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
-      ...init?.headers,
+      ...(auth ? authorizationHeaders() : {}),
+      ...headers,
     },
   });
   if (!response.ok) {
@@ -56,75 +61,48 @@ function authorizationHeaders(): Record<string, string> {
   return { Authorization: `Bearer ${session.access_token}` };
 }
 
-export async function login(input: LoginInput): Promise<AuthSession> {
-  const session = await request<AuthSession>('/auth/login', {
-    method: 'POST', body: JSON.stringify(input),
-  });
-  if (!session || typeof session.access_token !== 'string' || !session.access_token.trim()
-    || session.token_type !== 'bearer' || !session.user
-    || typeof session.user.id !== 'number') {
+function validateAuthSession(session: AuthSession): AuthSession {
+  if (
+    !session
+    || typeof session.access_token !== 'string'
+    || !session.access_token.trim()
+    || session.token_type !== 'bearer'
+    || !session.user
+    || typeof session.user.id !== 'number'
+  ) {
     throw new ApiError('登录响应格式不正确，请联系管理员', 502);
   }
   return session;
 }
 
+export async function login(input: LoginInput): Promise<AuthSession> {
+  const session = await apiFetch<AuthSession>('/auth/login', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+  return validateAuthSession(session);
+}
+
+export async function demoLogin(): Promise<AuthSession> {
+  const session = await apiFetch<AuthSession>('/auth/demo', {
+    method: 'POST',
+  });
+  return validateAuthSession(session);
+}
+
 export async function register(input: RegisterInput): Promise<void> {
-  await request<unknown>('/auth/register', {
-    method: 'POST', body: JSON.stringify(input),
+  await apiFetch<unknown>('/auth/register', {
+    method: 'POST',
+    body: JSON.stringify(input),
   });
 }
 
 export async function getCurrentUser(signal?: AbortSignal): Promise<UserSummary> {
-  const user = await request<UserSummary>('/auth/me', { headers: authorizationHeaders(), signal });
+  const user = await apiFetch<UserSummary>('/auth/me', { auth: true, signal });
   if (!user || typeof user.id !== 'number' || typeof user.username !== 'string') {
     throw new ApiError('身份验证响应格式不正确，请稍后重试', 502);
   }
   return user;
-}
-
-async function authorizedBusinessRequest<T>(
-  path: string,
-  init?: RequestInit,
-): Promise<T> {
-  const response = await fetch(`${API_BASE}${path}`, {
-    ...init,
-    credentials: 'include',
-    headers: {
-      'Content-Type': 'application/json',
-      ...authorizationHeaders(),
-      ...init?.headers,
-    },
-  });
-  if (!response.ok) {
-    const error = await response.json().catch(() => null);
-    throw new ApiError(errorMessage(error), response.status);
-  }
-  if (response.status === 204) {
-    return undefined as T;
-  }
-  return response.json() as Promise<T>;
-}
-
-async function agentRequest<T>(
-  path: string,
-  init?: RequestInit,
-): Promise<T> {
-  const response = await fetch(`${API_BASE}${path}`, {
-    ...init,
-    headers: {
-      'Content-Type': 'application/json',
-      ...authorizationHeaders(),
-      ...init?.headers,
-    },
-  });
-  if (!response.ok) {
-    const error = await response.json().catch(() => null);
-    throw new ApiError(errorMessage(error), response.status);
-  }
-  if (response.status === 204) {
-    return undefined as T;
-  }
-  return response.json() as Promise<T>;
 }
 
 export function listProducts(
@@ -136,67 +114,75 @@ export function listProducts(
     params.set('category', category);
   }
   const query = params.toString();
-  return request<Product[]>(`/products${query ? `?${query}` : ''}`, { signal });
+  return apiFetch<Product[]>(`/products${query ? `?${query}` : ''}`, { signal });
 }
 
 export function markPlanItemInsured(
   planId: string,
   itemId: string,
 ): Promise<unknown> {
-  return authorizedBusinessRequest<unknown>(
+  return apiFetch<unknown>(
     `/insurance-plans/${encodeURIComponent(planId)}/items/${encodeURIComponent(itemId)}/insured`,
-    { method: 'PATCH' },
+    { method: 'PATCH', auth: true },
   );
 }
 
 export function getInsurancePlan(planId: string): Promise<unknown> {
-  return authorizedBusinessRequest<unknown>(
+  return apiFetch<unknown>(
     `/insurance-plans/${encodeURIComponent(planId)}`,
+    { auth: true },
   );
 }
 
 export function listChatThreads(): Promise<ChatThread[]> {
-  return agentRequest<ChatThread[]>('/chat-threads');
+  return apiFetch<ChatThread[]>('/chat-threads', { auth: true });
 }
 
 export function createChatThread(title = '保险咨询'): Promise<ChatThread> {
-  return agentRequest<ChatThread>('/chat-threads', {
+  return apiFetch<ChatThread>('/chat-threads', {
     method: 'POST',
+    auth: true,
     body: JSON.stringify({ title }),
   });
 }
 
 export function getChatHistory(threadId: string): Promise<ChatHistory> {
-  return agentRequest<ChatHistory>(`/chat-threads/${threadId}/messages`);
+  return apiFetch<ChatHistory>(`/chat-threads/${threadId}/messages`, { auth: true });
 }
 
 export function renameChatThread(
   threadId: string,
   title: string,
 ): Promise<ChatThread> {
-  return agentRequest<ChatThread>(`/chat-threads/${threadId}`, {
+  return apiFetch<ChatThread>(`/chat-threads/${threadId}`, {
     method: 'PATCH',
+    auth: true,
     body: JSON.stringify({ title }),
   });
 }
 
 export async function deleteChatThread(threadId: string): Promise<void> {
-  await agentRequest<void>(`/chat-threads/${threadId}`, {
+  await apiFetch<void>(`/chat-threads/${threadId}`, {
     method: 'DELETE',
+    auth: true,
   });
+}
+
+export interface StreamChatHandlers {
+  onMessage: (chunk: string) => void;
+  onAdditionalInfo?: (info: unknown) => void;
+  onInterrupt?: (interrupt: PlanInterrupt) => void;
 }
 
 export async function streamChat(
   threadId: string,
   input: { message?: string; decision?: Record<string, unknown> },
-  handlers: {
-    onMessage: (chunk: string) => void;
-    onAdditionalInfo?: (info: unknown) => void;
-    onInterrupt?: (interrupt: PlanInterrupt) => void;
-  },
+  handlers: StreamChatHandlers,
+  signal?: AbortSignal,
 ): Promise<void> {
   const response = await fetch(`${API_BASE}/chat`, {
     method: 'POST',
+    signal,
     headers: {
       'Content-Type': 'application/json',
       ...authorizationHeaders(),
@@ -211,27 +197,29 @@ export async function streamChat(
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
   let buffer = '';
-  while (true) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    buffer += decoder.decode(value, { stream: true });
-    const parts = buffer.split(/\r?\n\r?\n/);
-    buffer = parts.pop() ?? '';
-    parts.forEach((eventText) => handleSseEvent(eventText, handlers));
-  }
-  if (buffer.trim()) {
-    handleSseEvent(buffer, handlers);
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const parts = buffer.split(/\r?\n\r?\n/);
+      buffer = parts.pop() ?? '';
+      parts.forEach((eventText) => handleSseEvent(eventText, handlers));
+    }
+    if (buffer.trim()) {
+      handleSseEvent(buffer, handlers);
+    }
+  } catch (reason) {
+    if (signal?.aborted || (reason instanceof DOMException && reason.name === 'AbortError')) {
+      return;
+    }
+    throw reason;
+  } finally {
+    reader.releaseLock();
   }
 }
 
-function handleSseEvent(
-  eventText: string,
-  handlers: {
-    onMessage: (chunk: string) => void;
-    onAdditionalInfo?: (info: unknown) => void;
-    onInterrupt?: (interrupt: PlanInterrupt) => void;
-  },
-) {
+function handleSseEvent(eventText: string, handlers: StreamChatHandlers) {
   const lines = eventText.split(/\r?\n/);
   const event = lines.find((line) => line.startsWith('event:'))?.slice(6).trim();
   const data = lines

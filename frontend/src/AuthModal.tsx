@@ -1,8 +1,14 @@
-import { LockOutlined, MailOutlined, UserAddOutlined, UserOutlined } from '@ant-design/icons';
-import { Alert, Button, Form, Input, Modal } from 'antd';
+import {
+  LockOutlined,
+  MailOutlined,
+  ThunderboltOutlined,
+  UserAddOutlined,
+  UserOutlined,
+} from '@ant-design/icons';
+import { Alert, Button, Divider, Form, Input, Modal } from 'antd';
 import { useEffect, useState } from 'react';
 
-import { login, register } from './api';
+import { demoLogin, login, register } from './api';
 import type { AuthSession, RegisterInput } from './types';
 
 export type AuthMode = 'login' | 'register';
@@ -20,9 +26,11 @@ interface AuthFormValues extends RegisterInput {
 export function AuthForm({ mode, onModeChange, onSuccess }: AuthFormProps) {
   const [form] = Form.useForm<AuthFormValues>();
   const [submitting, setSubmitting] = useState(false);
+  const [demoLoading, setDemoLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [registered, setRegistered] = useState(false);
   const isRegister = mode === 'register';
+  const busy = submitting || demoLoading;
 
   useEffect(() => {
     form.resetFields();
@@ -30,7 +38,7 @@ export function AuthForm({ mode, onModeChange, onSuccess }: AuthFormProps) {
   }, [form, mode]);
 
   async function submit(values: AuthFormValues) {
-    if (submitting) return;
+    if (busy) return;
     setSubmitting(true);
     setError(null);
     try {
@@ -53,48 +61,142 @@ export function AuthForm({ mode, onModeChange, onSuccess }: AuthFormProps) {
     }
   }
 
+  async function enterDemo() {
+    if (busy) return;
+    setDemoLoading(true);
+    setError(null);
+    try {
+      onSuccess(await demoLogin());
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : '演示登录失败，请稍后重试');
+    } finally {
+      setDemoLoading(false);
+    }
+  }
+
   return (
     <>
-      <div className='auth-modal__header'>
-        <h2>{isRegister ? '注册账号' : '登录'}</h2>
+      <div className="auth-modal__header">
+        <h2>{isRegister ? '注册安心保账号' : '欢迎回到安心保'}</h2>
+        <p>{isRegister ? '创建个人账号，独立保存咨询与保障方案' : '登录后开启 AI 条款咨询与多轮会话管理'}</p>
       </div>
+
+      <div className="auth-demo-box">
+        <Button
+          block
+          size="large"
+          type="primary"
+          icon={<ThunderboltOutlined />}
+          loading={demoLoading}
+          disabled={submitting}
+          onClick={() => void enterDemo()}
+        >
+          一键体验演示账号
+        </Button>
+        <p className="auth-demo-box__caption">无需注册，1 秒进入 AI 智能保险顾问</p>
+      </div>
+
+      <Divider className="auth-divider" plain>
+        或使用个人账号{isRegister ? '注册' : '登录'}
+      </Divider>
+
       {registered && !isRegister ? (
-        <Alert className='auth-modal__alert' type='success' showIcon message='注册成功，请登录' />
+        <Alert className="auth-modal__alert" type="success" showIcon message="注册成功，请登录" />
       ) : null}
-      {error ? <Alert className='auth-modal__alert' type='error' showIcon message={error} /> : null}
-      <Form<AuthFormValues> form={form} layout='vertical' onFinish={submit} requiredMark={false} disabled={submitting}>
-        <Form.Item label='用户名' name='username' rules={[{ required: true, whitespace: true, message: '请输入用户名' }, { max: 80, message: '用户名最多 80 个字符' }]}>
-          <Input prefix={<UserOutlined />} size='large' autoComplete='username' maxLength={80} />
+      {error ? <Alert className="auth-modal__alert" type="error" showIcon message={error} /> : null}
+
+      <Form<AuthFormValues>
+        form={form}
+        layout="vertical"
+        onFinish={submit}
+        requiredMark={false}
+        disabled={busy}
+      >
+        <Form.Item
+          label="用户名"
+          name="username"
+          rules={[
+            { required: true, whitespace: true, message: '请输入用户名' },
+            { max: 80, message: '用户名最多 80 个字符' },
+          ]}
+        >
+          <Input prefix={<UserOutlined />} size="large" autoComplete="username" maxLength={80} />
         </Form.Item>
         {isRegister ? (
           <>
-            <Form.Item label='邮箱' name='email' rules={[{ required: true, message: '请输入邮箱' }, { type: 'email', message: '请输入有效邮箱' }, { max: 160, message: '邮箱最多 160 个字符' }]}>
-              <Input prefix={<MailOutlined />} size='large' autoComplete='email' maxLength={160} />
+            <Form.Item
+              label="邮箱"
+              name="email"
+              rules={[
+                { required: true, message: '请输入邮箱' },
+                { type: 'email', message: '请输入有效邮箱' },
+                { max: 160, message: '邮箱最多 160 个字符' },
+              ]}
+            >
+              <Input prefix={<MailOutlined />} size="large" autoComplete="email" maxLength={160} />
             </Form.Item>
-            <Form.Item label='昵称（选填）' name='displayName' rules={[{ max: 100, message: '昵称最多 100 个字符' }]}>
-              <Input prefix={<UserOutlined />} size='large' autoComplete='nickname' maxLength={100} />
+            <Form.Item
+              label="昵称（选填）"
+              name="displayName"
+              rules={[{ max: 100, message: '昵称最多 100 个字符' }]}
+            >
+              <Input prefix={<UserOutlined />} size="large" autoComplete="nickname" maxLength={100} />
             </Form.Item>
           </>
         ) : null}
-        <Form.Item label='密码' name='password' rules={[{ required: true, message: '请输入密码' }, ...(isRegister ? [{ min: 6, message: '密码至少需要 6 位' }] : [])]}>
-          <Input.Password prefix={<LockOutlined />} size='large' autoComplete={isRegister ? 'new-password' : 'current-password'} />
+        <Form.Item
+          label="密码"
+          name="password"
+          rules={[
+            { required: true, message: '请输入密码' },
+            ...(isRegister ? [{ min: 6, message: '密码至少需要 6 位' }] : []),
+          ]}
+        >
+          <Input.Password
+            prefix={<LockOutlined />}
+            size="large"
+            autoComplete={isRegister ? 'new-password' : 'current-password'}
+          />
         </Form.Item>
         {isRegister ? (
-          <Form.Item label='确认密码' name='confirmPassword' dependencies={['password']} rules={[
-            { required: true, message: '请再次输入密码' },
-            ({ getFieldValue }) => ({ validator(_, value) {
-              return !value || getFieldValue('password') === value ? Promise.resolve() : Promise.reject(new Error('两次输入的密码不一致'));
-            } }),
-          ]}>
-            <Input.Password prefix={<LockOutlined />} size='large' autoComplete='new-password' />
+          <Form.Item
+            label="确认密码"
+            name="confirmPassword"
+            dependencies={['password']}
+            rules={[
+              { required: true, message: '请再次输入密码' },
+              ({ getFieldValue }) => ({
+                validator(_, value) {
+                  return !value || getFieldValue('password') === value
+                    ? Promise.resolve()
+                    : Promise.reject(new Error('两次输入的密码不一致'));
+                },
+              }),
+            ]}
+          >
+            <Input.Password prefix={<LockOutlined />} size="large" autoComplete="new-password" />
           </Form.Item>
         ) : null}
-        <Button block size='large' type='primary' htmlType='submit' loading={submitting} icon={isRegister ? <UserAddOutlined /> : <LockOutlined />}>
-          {isRegister ? '注册' : '登录'}
+        <Button
+          block
+          size="large"
+          type="default"
+          htmlType="submit"
+          loading={submitting}
+          icon={isRegister ? <UserAddOutlined /> : <LockOutlined />}
+        >
+          {isRegister ? '注册账号' : '登录'}
         </Button>
-        <div className='auth-switch'>
-          <Button type='link' disabled={submitting} onClick={() => { setRegistered(false); onModeChange(isRegister ? 'login' : 'register'); }}>
-            {isRegister ? '已有账号，去登录' : '还没有账号？注册'}
+        <div className="auth-switch">
+          <Button
+            type="link"
+            disabled={busy}
+            onClick={() => {
+              setRegistered(false);
+              onModeChange(isRegister ? 'login' : 'register');
+            }}
+          >
+            {isRegister ? '已有账号，去登录' : '还没有账号？立即注册'}
           </Button>
         </div>
       </Form>
@@ -110,9 +212,23 @@ interface AuthModalProps {
 
 export function AuthModal({ open, onCancel, onSuccess }: AuthModalProps) {
   const [mode, setMode] = useState<AuthMode>('login');
-  useEffect(() => { if (!open) setMode('login'); }, [open]);
+  useEffect(() => {
+    if (!open) setMode('login');
+  }, [open]);
   return (
-    <Modal open={open} title={null} footer={null} width={420} onCancel={onCancel} destroyOnHidden centered>
+    <Modal
+      open={open}
+      title={null}
+      footer={null}
+      width={440}
+      onCancel={onCancel}
+      destroyOnHidden
+      centered
+      styles={{
+        content: { backgroundColor: '#FFFFFF' },
+        mask: { backgroundColor: 'rgba(20, 38, 41, 0.42)', backdropFilter: 'blur(2px)' },
+      }}
+    >
       <AuthForm mode={mode} onModeChange={setMode} onSuccess={onSuccess} />
     </Modal>
   );

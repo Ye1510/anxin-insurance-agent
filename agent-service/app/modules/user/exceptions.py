@@ -11,3 +11,9 @@ class InvalidCredentialsError(ApplicationError):
     status_code = 401
     code = "INVALID_CREDENTIALS"
     message = "用户名或密码错误"
+
+
+class DemoLoginDisabledError(ApplicationError):
+    status_code = 403
+    code = "DEMO_DISABLED"
+    message = "演示账号登录已关闭"

@@ -14,14 +14,26 @@ interface AuthPageProps {
 
 export function AuthPage({ mode, onModeChange, onSuccess, onBack }: AuthPageProps) {
   return (
-    <main className='auth-page'>
-      <div className='auth-page__nav'>
-        <span className='brand'><span className='brand__mark'><SafetyCertificateOutlined /></span><strong>保险服务平台</strong></span>
-        <Button type='text' icon={<ArrowLeftOutlined />} onClick={onBack}>返回商城</Button>
-      </div>
-      <div className='auth-page__form'>
-        <AuthForm mode={mode} onModeChange={onModeChange} onSuccess={onSuccess} />
-      </div>
-    </main>
+    <div className="auth-page">
+      <header className="auth-page__nav">
+        <a className="brand" href="/" aria-label="安心保首页">
+          <span className="brand__mark" aria-hidden="true">
+            <SafetyCertificateOutlined />
+          </span>
+          <span className="brand__text">
+            <strong>安心保</strong>
+            <small>智能保险商城与顾问</small>
+          </span>
+        </a>
+        <Button type="text" icon={<ArrowLeftOutlined />} onClick={onBack}>
+          返回商城
+        </Button>
+      </header>
+      <main className="auth-page__main">
+        <div className="auth-card">
+          <AuthForm mode={mode} onModeChange={onModeChange} onSuccess={onSuccess} />
+        </div>
+      </main>
+    </div>
   );
 }

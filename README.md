@@ -2,10 +2,10 @@
 
 基于 **React + FastAPI + LangGraph + PostgreSQL (pgvector)** 构建的保险商城与条款级智能顾问项目。采用单库 **PostgreSQL 16 + pgvector (HNSW) + 进程内中文 BM25 + 直连 HTTP Rerank** 的轻量级 RAG 架构，在 **2 核 2 GB** 云服务器上即可稳定原生部署（应用栈实测常驻内存仅 **329.3 MiB**）。
 
-> **项目三链接**（部署上线后在此填入实际地址即可形成互链）：
-> - 在线体验：`http://<YOUR_SERVER_IP>/`（支持「一键体验演示账号」免注册进入对话）
-> - 项目介绍文档：`https://<YOUR_DOCS_URL>`（架构设计、检索评测与演示说明）
-> - GitHub 源码：`https://github.com/Ye1510/anxin-insurance-agent`
+> **项目三链接**：
+> - 在线体验：<http://47.109.96.157/>（支持「一键体验演示账号」免注册进入对话）
+> - 项目介绍文档：<https://ecn75garkr75.feishu.cn/wiki/I1GvwzkReibBZJkOq7McgKH8nFf>（架构设计、检索评测与演示说明）
+> - GitHub 源码：<https://github.com/Ye1510/anxin-insurance-agent>
 
 ---
 

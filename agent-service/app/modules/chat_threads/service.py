@@ -84,6 +84,8 @@ class ChatThreadService:
             if isinstance(message, HumanMessage):
                 role = "user"
             elif isinstance(message, AIMessage):
+                if message.tool_calls:
+                    continue
                 role = "assistant"
             else:
                 continue

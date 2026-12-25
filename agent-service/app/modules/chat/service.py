@@ -49,7 +49,10 @@ class ChatService:
             if method == 'messages':
                 data = event['params']['data'][0]
                 if isinstance(data, AIMessage):
-                    yield ServerSentEvent(data=data.text, event="message")
+                    if getattr(data, "tool_calls", None) or getattr(data, "tool_call_chunks", None):
+                        continue
+                    if data.text:
+                        yield ServerSentEvent(data=data.text, event="message")
                 elif data.get('delta') and data['delta'].get('text'):
                     yield ServerSentEvent(data=data['delta'].get('text'), event="message")
 

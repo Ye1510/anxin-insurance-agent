@@ -10,8 +10,8 @@
 | --- | --- | --- |
 | **边缘层（Nginx）** | `default_server return 444` 断开非法 `Host` / 恶意反代；`/api/v1/chat` 校验同源 `Origin`；按 IP 限流（chat `10r/m`、auth `20r/m`、api `60r/m`）与连接数限制（`10/IP`）；`server_tokens off`；禁用隐藏文件（`/.env`、`/.git` 返回 `403`）；`client_max_body_size 1m` | `deploy/nginx/anxinbao.conf` |
 | **应用守卫层（FastAPI）** | 单条提问 `500` 字符上限；有界内存 IP/用户双滑动窗口限流；全站 UTC+8 日配额熔断（`200/日`）；SSE 最大并发控制（`4` 路，`try...finally` 必释放）；仅对 loopback 对端信任 `X-Real-IP` / `X-Forwarded-For` 防伪造；`Host` 白名单（`403`）；生产环境（`APP_DEBUG=false`）关闭 `/docs` 与 `/openapi.json`；安全响应头 | `app/middleware/guard.py`、`app/core/config.py`、`app/main.py` |
-| **数据与权限层** | 标准 JWT Bearer 鉴权 + Argon2 密码哈希；所有会话操作强校验 `user_id` 归属；演示入口 `/api/v1/auth/demo` 使用不可通过密码直登的哈希；PostgreSQL 仅监听 `localhost:5432`；后端 `.env` 权限锁定 `chmod 600`；前端产物零后端密钥 | `app/middleware/auth.py`、`docs/user-auth.md`、`deploy/postgres/postgresql-2c2g.conf` |
-| **平台与网络层** | 云防火墙仅放通 TCP `80` / `22`（严禁暴露 `5432` / `8001`）；模型平台（DeepSeek / 阿里云百炼）仅保留小额余额、关闭自动续费并开启预警 | 云控制台 |
+| **数据与权限层** | 标准 JWT Bearer 鉴权 + Argon2 密码哈希；所有会话操作强校验 `user_id` 归属；演示入口 `/api/v1/auth/demo` 使用不可通过密码直登的哈希；数据库仅本机回环监听（不暴露公网）；后端密钥文件按最小权限隔离；前端产物零后端密钥 | `app/middleware/auth.py`、`docs/user-auth.md`、`deploy/postgres/postgresql-2c2g.conf` |
+| **平台与网络层** | 云防火墙遵循最小暴露原则，仅开放 Web 入口，管理端口按需收紧来源 IP，应用与数据库端口严禁暴露公网；模型平台（DeepSeek / 阿里云百炼）仅保留小额余额、关闭自动续费并开启预警 | 云控制台 |
 
 ---
 
@@ -67,11 +67,11 @@ uv run --project .. python -m unittest tests.test_guard -v
    - 将 `deploy/postgres/postgresql-2c2g.conf` 复制到 `/etc/postgresql/16/main/conf.d/99-anxinbao-2c2g.conf` 并重启 `postgresql`。
    - 创建业务角色与数据库，导入本地离线生成的 `pg_dump` 快照（含 12 款产品、`1,004` 父块、`1,625` 子块与 HNSW 索引），授权并清理临时快照文件。
 3. **后端服务**：
-   - 准备 `/opt/anxinbao/agent-service/.env`（权限 `chmod 600`），设置 `APP_DEBUG=false`、`DB_HOST=127.0.0.1`、`GUARD_ALLOWED_HOSTS=<YOUR_SERVER_IP>,127.0.0.1,localhost`。
+   - 准备 `<APP_DIR>/agent-service/.env`（最小读写权限），设置 `APP_DEBUG=false`、`DB_HOST=127.0.0.1`、`GUARD_ALLOWED_HOSTS=<YOUR_SERVER_IP>,127.0.0.1,localhost`。
    - 执行 `uv sync --frozen --no-dev` 安装生产依赖。
-   - 启用 `deploy/systemd/anxinbao-agent.service`（单 worker、`MemoryHigh=420M`、`MemoryMax=512M`），校验 `curl http://127.0.0.1:8001/healthy`。
+   - 启用 `deploy/systemd/anxinbao-agent.service`（单 worker、`MemoryHigh=420M`、`MemoryMax=512M`），通过本机回环地址校验 `/healthy` 返回 `{"status":"ok"}`。
 4. **前端与 Nginx**：
-   - 构建前端（按需注入 `VITE_GITHUB_URL` 与 `VITE_DOCS_URL`），部署 `frontend/dist` 至 `/var/www/anxinbao/dist`。
+   - 构建前端（按需注入 `VITE_GITHUB_URL` 与 `VITE_DOCS_URL`），部署 `frontend/dist` 至静态站点目录 `<WEB_ROOT>/dist`。
    - 复制 `deploy/nginx/anxinbao.conf` 至 `/etc/nginx/sites-available/anxinbao.conf`，替换 `YOUR_SERVER_IP` 并启用站点，执行 `nginx -t && systemctl reload nginx`。
 5. **线上 2C2G 实测资源与调优参数对照**：
 
@@ -108,8 +108,8 @@ curl -s -o /dev/null -w "%{http_code}\n" -X POST http://<YOUR_SERVER_IP>/api/v1/
   -H "Origin: https://evil.example" -H "Content-Type: application/json" -d '{}'
 
 # 6. 在服务器本机校验生产关闭 Swagger / OpenAPI（预期均 404）
-curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8001/docs
-curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8001/openapi.json
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:<APP_PORT>/docs
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:<APP_PORT>/openapi.json
 ```
 
    - **浏览器端到端核验**：真实 SSE 提问返回准确条款依据，无依据问题明确拒答，浏览器控制台零报错、零 `4xx/5xx`。

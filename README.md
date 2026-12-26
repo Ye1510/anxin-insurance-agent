@@ -256,9 +256,9 @@ uv run --project .. python -m unittest tests.test_guard -v
 在 2 核 2 GB 的 Ubuntu 22.04 服务器上，推荐**停用 Docker 引擎、采用宿主机原生服务**并配合 2 GB Swap：
 
 1. **PostgreSQL 16 + pgvector**：引入 [`deploy/postgres/postgresql-2c2g.conf`](deploy/postgres/postgresql-2c2g.conf)（`listen_addresses = 'localhost'`、`shared_buffers = 128MB`、`work_mem = 4MB`），从本地 `pg_dump` 恢复已入库数据。
-2. **FastAPI 单进程服务**：使用 [`deploy/systemd/anxinbao-agent.service`](deploy/systemd/anxinbao-agent.service)（单 worker、`MemoryMax=512M`、`.env` 权限 `chmod 600`、`APP_DEBUG=false`、配置 `GUARD_ALLOWED_HOSTS`）。
+2. **FastAPI 单进程服务**：使用 [`deploy/systemd/anxinbao-agent.service`](deploy/systemd/anxinbao-agent.service)（单 worker、`MemoryMax=512M`、密钥文件最小权限隔离、`APP_DEBUG=false`、配置 `GUARD_ALLOWED_HOSTS`）。
 3. **前端构建与 Nginx**：构建时可通过 `VITE_GITHUB_URL` 与 `VITE_DOCS_URL` 注入页脚互链；使用 [`deploy/nginx/anxinbao.conf`](deploy/nginx/anxinbao.conf) 配置 `default_server return 444` 防反代、`Origin` 校验、IP 限流与 SSE `proxy_buffering off`。
-4. **防火墙与平台兜底**：仅放行 TCP `80` / `22`（严禁暴露 `5432` / `8001`）；模型平台仅保留小额余额并关闭自动续费。
+4. **防火墙与平台兜底**：遵循最小暴露原则，仅开放 Web 入口，管理端口按需收紧来源 IP，应用与数据库端口严禁暴露公网；模型平台仅保留小额余额并关闭自动续费。
 
 ---
 

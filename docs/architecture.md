@@ -43,7 +43,7 @@ flowchart LR
 ```mermaid
 sequenceDiagram
     participant C as React 前端
-    participant N as Nginx (:80)
+    participant N as Nginx
     participant F as FastAPI / Guard
     participant R as IntentRouter
     participant A as InsuranceAdvisor
@@ -52,7 +52,7 @@ sequenceDiagram
 
     C->>N: POST /api/v1/chat (Bearer JWT + thread_id + message)
     N->>N: Origin 校验 + IP 限流 + proxy_buffering off
-    N->>F: 转发至 127.0.0.1:8001
+    N->>F: 内部回环转发至后端服务
     F->>F: JWT 验签 + 字数/滑窗/日配额/并发槽校验
     F->>D: required_owner(user_id, thread_id)
     F->>R: route_node (nostream 防止 JSON 泄露)

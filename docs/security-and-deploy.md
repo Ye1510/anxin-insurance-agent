@@ -36,26 +36,19 @@
 
 ---
 
-## 3. 自动化守卫单元测试
+## 3. 自动化单元测试（18 项）
 
-文件：`agent-service/tests/test_guard.py`（无需连接数据库或外部 API，覆盖 **10 项测试**）：
+位于 `agent-service/tests/`（无需连接数据库或外部 API，共 **18 项测试**）：
 
-1. 空消息、纯空白与超长消息（`400` / `422`）拦截
-2. 单 IP 滑动窗口限流（`429`）与跨分钟恢复
-3. 单用户跨多 IP 限流（`429`）
-4. 全站日配额熔断（`429`）与 UTC+8 跨日自动重置
-5. 最大并发控制（`503`）与断开/异常后释放槽位（防负数）
-6. 认证接口防爆破限流（`429`）
-7. `extract_client_ip` 拒绝非 loopback 客户端伪造 `X-Forwarded-For` / `X-Real-IP`
-8. `Host` 白名单工具函数大小写与端口规范化校验
-9. ASGI 中间件非法 `Host` 返回 `403` 与安全响应头校验
-10. 真实 `app.main` `/api/v1/chat` 路由回归测试（平铺 JSON 请求体 + SSE 正常流式返回 + 并发槽归零 + 超长消息在 SSE 启动前返回 `400`）
+- **`test_guard.py`（10 项）**：空消息/超长拦截、单 IP 滑窗限流、单用户跨 IP 限流、全站日配额熔断与 UTC+8 跨日重置、最大并发与槽位释放、认证防爆破限流、防伪造代理头、`Host` 白名单、ASGI 中间件安全响应头、真实 `/api/v1/chat` 平铺 Body 与 SSE 回归。
+- **`test_citations.py`（4 项）**：`merge_additional_info` 累加隔离、`status` + `additional_info` + 英文旁白过滤 + 持久化、FastAPI `EventSourceResponse` ASGI 线路级单层 JSON 编码与 Checkpointer 最终消息 ID 优先校验、历史消息引用恢复与旧检查点兼容。
+- **`test_orchestrator.py`（4 项）**：规则寒暄识别、`claim`/`human_handoff`/`fallback` 礼貌非空引导回复、`find_previous_ai_message` 过滤工具调用、`ChitChatWorkflow` 计数重置与 `MAX_COUNT=3` 上限拦截。
 
 运行方式：
 
 ```powershell
 Set-Location agent-service
-uv run --project .. python -m unittest tests.test_guard -v
+uv run --project .. python -m unittest discover -s tests -v
 ```
 
 ---
@@ -82,8 +75,8 @@ uv run --project .. python -m unittest tests.test_guard -v
 | FastAPI 后端（`uvicorn` 单进程） | `--workers 1 --no-access-log`、`MemoryHigh=420M`、`MemoryMax=512M`、`NoNewPrivileges=true` | `~181.5 MiB` |
 | PostgreSQL 16 + pgvector | `listen_addresses='localhost'`、`max_connections=30`、`shared_buffers=128MB`、`effective_cache_size=384MB`、`work_mem=4MB` | `~107 MiB` |
 | Nginx | 静态托管 + 反向代理 + IP 限流 + `default_server return 444` | `~33 MiB` |
-| **整机总已用内存（含 OS）** | 配置 **2 GB Swap** 安全气囊 | **`439 MiB / 1.6 GiB`**（可用 `927 MiB`，Swap `0B` 已用） |
-| 磁盘占用 | 含数据库、依赖环境与前端静态产物 | `7.5G / 40G`（可用 `30G`） |
+| **整机总已用内存（含 OS）** | 配置 **2 GB Swap** 安全气囊 | **`410 MiB / 1.6 GiB`**（可用 `978 MiB`，Swap `0B` 已用） |
+| 磁盘占用 | 含数据库、依赖环境与前端静态产物 | `7.8G / 40G`（可用 `30G`） |
 
 6. **上线验收检查与复用命令**：
    - 将下方 `<YOUR_SERVER_IP>` 替换为实际公网 IP 执行验证：

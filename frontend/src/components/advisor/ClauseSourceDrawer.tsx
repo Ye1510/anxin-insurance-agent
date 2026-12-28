@@ -60,8 +60,11 @@ function SectionPath({ value }: { value: unknown }) {
 }
 
 export function sourceReferenceLabel(source: ClauseSource): string {
-  const registration = source.clause_no ? ` 注册号：${source.clause_no}` : '';
-  return `${documentName(source)}${registration}`;
+  const baseName = documentName(source).replace(/\.pdf$/i, '').trim();
+  const parts = sectionPathParts(source.section_path);
+  const lastSection = parts.length > 0 ? parts[parts.length - 1] : '';
+  const compactSection = lastSection.length > 22 ? `${lastSection.slice(0, 20)}…` : lastSection;
+  return compactSection ? `${baseName} · ${compactSection}` : baseName;
 }
 
 function documentName(source: ClauseSource): string {
@@ -69,12 +72,11 @@ function documentName(source: ClauseSource): string {
 }
 
 function sectionPathParts(value: unknown): string[] {
-  if (Array.isArray(value)) {
-    return value.map((item) => textOf(item).trim()).filter(Boolean);
-  }
-  return textOf(value)
-    .split(/\s*[>/／|]\s*|\s{2,}/)
-    .map((item) => item.trim())
+  const rawParts = Array.isArray(value)
+    ? value.map((item) => textOf(item))
+    : textOf(value).split(/\s*[>/／|]\s*|\s{2,}/);
+  return rawParts
+    .map((item) => item.replace(/<sup\b[^>]*>[^<]*<\/sup>/gi, '').replace(/<sub\b[^>]*>[^<]*<\/sub>/gi, '').replace(/<[^>]+>/g, '').trim())
     .filter(Boolean);
 }
 

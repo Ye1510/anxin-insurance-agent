@@ -14,9 +14,9 @@
 - **单库轻量化 RAG 底座（2C2G 友好）**：使用 **PostgreSQL 16 + pgvector（HNSW）** 存储 1024 维向量，结合进程内中文 BM25（`jieba` + `BM25Okapi`）与直连 HTTP Rerank（失败自动平滑降级至 RRF `k=60`），全栈仅需单个 PostgreSQL 实例，兼顾检索精度与低资源占用。
 - **父子块切分与严格产品隔离**：条款经 MinerU 解析与零截断结构化切分后入库（12 款在售产品，**1,004 个父块 / 1,625 个子块**，索引占 **30 MB**）；检索强制过滤 `product_id` 防止跨条款串台，未约定责任明确拒答。
 - **可复现的 30 条检索消融评测**：内置评测集与脚本（`agent-service/evals/`），量化对比 `dense_only`、`hybrid_rrf` 与 `hybrid_rerank` 三模式效果。
-- **LangGraph 多工作流与状态持久化**：拆分意图路由（防路由 JSON 泄露）、保险顾问工具链与闲聊节点，基于 PostgreSQL Checkpointer 持久化多轮会话状态，支持 SSE 流式输出与前端随时中断。
-- **完整 JWT Bearer 用户隔离 + 一键演示**：严格遵循 `docs/user-auth.md` 契约，提供注册、登录、会话归属隔离，以及 `POST /api/v1/auth/demo` 免注册一键体验入口。
-- **清爽商业级前端与交互优化**：模块化样式与组件（`AdvisorPage` 拆解为 6 个子组件），支持首屏可交互核验示例卡、产品即时搜索、流式停止生成、智能滚动不抢读、首条消息自动重命名持久化与移动端适配。
+- **清爽商业级前端与交互优化**：模块化样式与组件（`AdvisorPage` 拆解为 6 个子组件），支持首屏可交互核验示例卡、产品即时搜索、流式进度提示（`status`）、**条款引用原文侧边抽屉（点击 `[1]` 展开并高亮依据段落）**、流式停止生成、智能滚动不抢读、首条消息自动重命名持久化与移动端适配；路由级懒加载（首页入口 chunk 仅 `28.24 kB`），并按 Modern Web Guidance 优化图片尺寸、异步解码与离屏渲染（`content-visibility: auto`）。
+- **LangGraph 多工作流与状态持久化**：拆分意图路由（防路由 JSON 与英文工具旁白泄露）、保险顾问工具链、闲聊子图及礼貌能力引导节点（理赔/人工/兜底），基于 PostgreSQL Checkpointer 持久化多轮会话与引用来源，支持 SSE 流式输出与前端随时中断。
+- **完整 JWT Bearer 用户隔离 + 一键演示**：严格遵循 `docs/user-auth.md` 契约，提供注册、登录、会话归属隔离、本地 JWT 过期自动清理（避免无效 `401 /auth/me`），以及 `POST /api/v1/auth/demo` 免注册一键体验入口。
 - **公网防盗刷与防反代加固**：内置单条提问字数上限（500 字）、IP/用户双滑动窗口限流、全站日配额熔断（UTC+8 跨日重置）、SSE 并发上限、防伪造代理头、`Host` 白名单、生产关闭 Swagger 及 Nginx / systemd / PostgreSQL 2C2G 配置模板。
 
 ---
@@ -39,7 +39,7 @@
 | [`docs/api-and-schema.md`](docs/api-and-schema.md) | 单库 ER 图、核心/扩展表结构、数据字典、13 个 HTTP/SSE 接口契约与错误规范 |
 | [`docs/rag-and-eval.md`](docs/rag-and-eval.md) | 离线/在线流程图、核心设计权衡、30 条消融评测、5 步排障清单与排障记录 |
 | [`docs/agent-workflow.md`](docs/agent-workflow.md) | 两级控制编排、两段式意图路由、State/子图隔离、SSE 流式交互与扩展预留 |
-| [`docs/security-and-deploy.md`](docs/security-and-deploy.md) | 四层纵深防盗刷/防反代架构、10 项守卫单测清单、2C2G 实测与验收命令 |
+| [`docs/security-and-deploy.md`](docs/security-and-deploy.md) | 四层纵深防盗刷/防反代架构、18 项后端单测清单、2C2G 实测与验收命令 |
 | [`docs/user-auth.md`](docs/user-auth.md) | 前后端 JWT Bearer 登录鉴权与多用户隔离契约 |
 
 ---
@@ -243,10 +243,10 @@ uv run --project .. python -m app.scripts.ingest_rag
 uv run --project .. python -m evals.run_retrieval_eval
 ```
 
-4. 运行公网防盗刷守卫单元测试（无需连接数据库或外部 API）：
+4. 运行全部后端单元测试（无需连接数据库或外部 API，当前 **18 项**全通过）：
 
 ```powershell
-uv run --project .. python -m unittest tests.test_guard -v
+uv run --project .. python -m unittest discover -s tests -v
 ```
 
 ---

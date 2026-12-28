@@ -116,11 +116,11 @@ sequenceDiagram
 
 | 目录 / 文件 | 职责 |
 | --- | --- |
-| `App.tsx` / `main.tsx` | 路由守卫（`/advisor`、`/apply` 进入前强制调用 `/auth/me`）、AntD 主题令牌、全局 `ErrorBoundary` |
-| `api.ts` / `auth.ts` | 统一 `apiFetch` Bearer 请求封装、SSE 流式消费（支持 `AbortSignal`）、会话缓存 `insurance-mall-auth-v3` |
-| `HomePage.tsx` / `ProductCard.tsx` | 商城首页、可交互「条款实时核验示例」首屏卡片、客户端即时产品搜索、分类筛选、可选 `VITE_GITHUB_URL` / `VITE_DOCS_URL` 页脚互链 |
+| `App.tsx` / `main.tsx` | 路由级懒加载（`React.lazy` + `Suspense`，首页入口 `28.24 kB`）、路由守卫（`/advisor`、`/apply` 进入前校验登录态）、AntD 主题令牌、全局 `ErrorBoundary` |
+| `api.ts` / `auth.ts` | 统一 `apiFetch` Bearer 请求封装、SSE 流式消费（`status` / `additional_info` / `message` / `done` + `AbortSignal`）、会话缓存与本地 JWT `exp` 过期预判清理 |
+| `HomePage.tsx` / `ProductCard.tsx` | 商城首页、可交互「条款实时核验示例」首屏卡片、客户端即时产品搜索、分类筛选、可选 `VITE_GITHUB_URL` / `VITE_DOCS_URL` 页脚互链（参考 Modern Web Guidance 落地图片尺寸异步解码、`dns-prefetch` 与 `content-visibility: auto`） |
 | `AuthModal.tsx` / `AuthPage.tsx` | 置顶「一键体验演示账号」+ 完整登录/注册表单 |
-| `AdvisorPage.tsx` + `components/advisor/` | 薄编排容器 + 6 个模块化子组件（`ThreadSidebar`、`ChatMessageItem`、`ClauseSourceDrawer`、`PlanInterruptCard`、`ChatComposer`、`types`） |
+| `AdvisorPage.tsx` + `components/advisor/` | 薄编排容器 + 6 个模块化子组件（`ThreadSidebar`、`ChatMessageItem`、`ClauseSourceDrawer`、`PlanInterruptCard`、`ChatComposer`、`types`）；`MarkdownMessage.tsx` 安全解析 `<sup>`/`<sub>`/`<br>` 为原生 JSX（无 `dangerouslySetInnerHTML`） |
 | `styles/` | 模块化 CSS 设计令牌（`tokens.css`、`base.css`、`home.css`、`auth.css`、`advisor.css`、`application.css`） |
 
 ---
@@ -141,7 +141,7 @@ sequenceDiagram
 | FastAPI 后端（`uvicorn` 单进程） | `~181.5 MiB` | 含 LangGraph / LangChain / `jieba` BM25 |
 | PostgreSQL 16 + pgvector | `~107 MiB` | 含 1,004 父块 + 1,625 子块 + 30 MB 向量索引 |
 | Nginx | `~33 MiB` | 静态托管 + 反向代理 + 限流 |
-| **整机总已用内存（含 OS）** | **`439 MiB / 1.6 GiB`** | 可用内存 **`927 MiB`**，Swap **`0B` 已用** |
+| **整机总已用内存（含 OS）** | **`410 MiB / 1.6 GiB`** | 可用内存 **`978 MiB`**，Swap **`0B` 已用** |
 
 ---
 

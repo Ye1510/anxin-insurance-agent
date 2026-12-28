@@ -59,7 +59,7 @@ flowchart TD
 
 | 对象 / 字段 | 定义位置 | 作用范围与生命周期 |
 | --- | --- | --- |
-| `InsuranceAgentState` | `app/agents/schemas.py` | 主图共享状态：`messages`、`active_workflow`、`previous_workflow`；持久化至 Checkpointer |
+| `InsuranceAgentState` | `app/agents/schemas.py` | 主图共享状态：`messages`、`active_workflow`、`previous_workflow`、`additional_info`（自定义累加 reducer `merge_additional_info`，按 `AIMessage.id` 存储条款引用原文）；持久化至 Checkpointer |
 | `ChitchatState` | `app/agents/chitchat.py` | 闲聊子图私有状态：扩展 `chitchat_count`（`MAX_COUNT=3`）；子图编译 `checkpointer=True` 按 `thread_id` 隔离，当 `previous_workflow != "chitchat"` 时清零重置 |
 | `config.configurable.thread_id` | `app/modules/chat/service.py` | 定位本次请求对应的会话检查点；不同会话互相隔离 |
 | `CurrentUser` | `app/middleware/auth.py` | 请求级服务端鉴权身份，用于校验 `chat_threads` 归属 |
@@ -91,12 +91,15 @@ flowchart TD
 ![AI 智能顾问条款核验实拍效果（零英文工具旁白）](images/02-advisor-qa.png)
 
 ### 后端流式推送（`app/modules/chat/service.py`、`router.py`）
-- 调用 `self.agent.astream_events(_input, _config, version="v3")` 异步消费事件流。
-- 过滤出 `method == 'messages'` 中的 `AIMessage` 文本增量，封装为 `ServerSentEvent(data=..., event="message")` 推送，结束后发送 `event="done"`（`data="END"`）。内部 `ToolMessage` 与带 `nostream` 标签的路由节点输出不会推送到前端。
+- 调用 `self.agent.astream(..., stream_mode=["messages", "custom"], subgraphs=True)` 异步消费消息流与工具自定义事件流。
+- 过滤 `nostream` 标签与含 `tool_calls`/`tool_call_chunks` 的中间英文工具调用旁白，仅向外推送纯净中文回复（`event="message"`）、检索实时进度提示（`event="status"`）与原生字典编码的条款引用包（`event="additional_info"`），结束后发送 `event="done"`（`data="END"`）。
+- 流结束后优先读取 Checkpointer 持久化的最终 `AIMessage.id`，并将本轮 `clause_sources` 通过 `aupdate_state` 写入 `additional_info` 字段，确保刷新页面后历史引用仍完整可点。
 - 路由层在开始推送 SSE 响应之前先执行 `CurrentUser` 鉴权与 `guard_chat_request` 校验，并用 `try ... finally: await release_slot()` 保证客户端中途断开时立即释放并发槽。
 
-### 前端流式消费与体验优化（`frontend/src/api.ts`、`AdvisorPage.tsx`）
+### 前端流式消费与体验优化（`frontend/src/api.ts`、`AdvisorPage.tsx`、`ClauseSourceDrawer.tsx`）
 - 因对话接口使用 `POST` JSON 请求体与 `Authorization: Bearer` 请求头，前端通过 `fetch` 读取流式响应（非原生 `EventSource`）。
+- **实时进度提示与引用原文抽屉**：收到 `event: status` 时展示轻量加载状态并在首字到达后清除；收到 `event: additional_info` 后渲染行内 `[1]` 徽标与底部精简胶囊（去 `.pdf` 后缀 + 章节末级名），点击打开右侧「条款引用原文」抽屉并自动高亮最相关条款段落。
+- **安全排版**：`MarkdownMessage.tsx` 将条款原文中的 `<sup>`、`<sub>` 与 `<br>` 解析为原生 JSX 元素，不使用 `dangerouslySetInnerHTML`。
 - **可控中断**：`streamChat` 接受 `AbortSignal`，流式生成期间发送按钮切换为「**停止**」按钮，点击后中止请求并保留已生成文本，不触发错误弹窗。
 - **渲染性能**：消息项使用 `React.memo`（`ChatMessageItem.tsx`）避免每个 token 到达时重绘整个对话列表。
 - **智能滚动**：检测用户与底部距离（阈值 `110px`），用户上翻阅读历史时停止强制拉回底部。
@@ -108,5 +111,5 @@ flowchart TD
 ## 7. 架构预留扩展说明
 
 主图中已为后续业务演进预留以下槽位（当前未接入写库副作用或售后查询工具）：
-- **`claim` / `human_handoff` 节点**：已在 `orchestrator.py` 注册，后续可结合数据库已预置的 `policies` / `claims` 表接入个人理赔查询工具与工单转交逻辑。
-- **方案确认与引用溯源扩展**：当前版本直接以文本形式呈现条款依据；后续如需支持方案落库前人工确认与结构化引用卡片，可沿同一主图扩展 `interrupt` 暂停恢复与自定义 SSE 事件。
+- **`claim` / `human_handoff` / `fallback` 引导节点**：当前已返回礼貌、清晰的中文能力边界与引导提示（如引导查询理赔条件、等待期、免责条款），后续可结合数据库已预置的 `policies` / `claims` 表接入个人理赔查询工具与工单转交逻辑。
+- **方案确认 `interrupt` 扩展**：条款引用原文卡片已完成流式推送与历史持久化，后续如需支持方案落库前人工确认，可沿同一主图扩展 `interrupt` 暂停恢复机制。

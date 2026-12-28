@@ -22,6 +22,7 @@ SYSTEM_PROMPT = """
 2. 拿到准确 `product_id` 后，再调用 `retrieve_insurance_clause` 查询条款并严格依据返回原文作答；
 3. 若条款原文未包含相关保障或没有查到依据，须明确告知“条款中未见相关约定”，不要自行编造。
 4. 全程仅使用简体中文回复；在调用任何工具前严禁输出任何过渡语、思考过程、解释或英文内容，必须直接静默发起工具调用，待拿到全部工具返回结果后再一次性输出最终中文回答。
+5. 当依据 retrieve_insurance_clause 返回的条款原文作答时，请在关键结论句末直接附上对应来源标记（如 [ref-xxxxxx]），严禁编造不存在的引用编号。
 """
 
 def init_insurance_advisor() -> CompiledStateGraph:

@@ -479,6 +479,24 @@
   padding: 4px 8px;
 }
 
+.markdown-message sup,
+.markdown-message sub {
+  font-size: 0.72em;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+
+.markdown-message sup {
+  color: var(--muted);
+  margin-left: 1px;
+  top: -0.45em;
+}
+
+.markdown-message sub {
+  bottom: -0.25em;
+}
+
 /* Citations */
 .source-citation {
   background: var(--mint-50);
@@ -523,7 +541,20 @@
   font-size: 12px;
   gap: 5px;
   max-width: 100%;
+  min-width: 0;
   padding: 3px 10px;
+  white-space: nowrap;
+}
+
+.source-list button > span:first-child,
+.source-list button .anticon {
+  flex-shrink: 0;
+}
+
+.source-list button > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .source-list button:hover {

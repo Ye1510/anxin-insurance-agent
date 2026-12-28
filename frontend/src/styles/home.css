@@ -680,6 +680,8 @@
   background: #ecf7f5;
   border-bottom: 1px solid var(--line);
   border-top: 1px solid var(--line);
+  contain-intrinsic-size: auto none auto 340px;
+  content-visibility: auto;
 }
 
 .editorial-band__inner {

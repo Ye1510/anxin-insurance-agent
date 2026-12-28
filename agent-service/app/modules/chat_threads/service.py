@@ -75,22 +75,34 @@ class ChatThreadService:
         }
 
         state_snapshot = await self.agent.aget_state(config)
-
-        values = state_snapshot.values
+        values = state_snapshot.values or {}
+        additional_info_map = values.get("additional_info")
+        if not isinstance(additional_info_map, dict):
+            additional_info_map = {}
 
         messages = []
 
-        for message in state_snapshot.values.get('messages', []):
+        for message in values.get('messages', []):
             if isinstance(message, HumanMessage):
                 role = "user"
+                msg_info = None
             elif isinstance(message, AIMessage):
                 if message.tool_calls:
                     continue
                 role = "assistant"
+                msg_id = str(message.id) if message.id is not None else ""
+                raw_info = additional_info_map.get(msg_id) if msg_id else None
+                msg_info = raw_info if isinstance(raw_info, dict) else None
             else:
                 continue
             content = message.text
             if content:
-                messages.append(ChatMessageResponse(role=role, content=content))
+                messages.append(
+                    ChatMessageResponse(
+                        role=role,
+                        content=content,
+                        additional_info=msg_info,
+                    )
+                )
 
         return ChatHistoryResponse(thread_id=thread_id, messages=messages)

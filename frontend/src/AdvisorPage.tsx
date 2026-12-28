@@ -53,6 +53,7 @@ export function AdvisorPage({
   const [loadingThreads, setLoadingThreads] = useState(true);
   const [loadingMessages, setLoadingMessages] = useState(false);
   const [sending, setSending] = useState(false);
+  const [statusText, setStatusText] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [pendingInterrupt, setPendingInterrupt] = useState<PlanInterrupt | null>(null);
   const [renamingThread, setRenamingThread] = useState<ChatThread | null>(null);
@@ -253,6 +254,7 @@ export function AdvisorPage({
   }, []);
 
   const appendAssistantChunk = useCallback((chunk: string) => {
+    setStatusText('');
     setMessages((current) => {
       const next = [...current];
       const last = next[next.length - 1];
@@ -282,6 +284,7 @@ export function AdvisorPage({
     abortControllerRef.current?.abort();
     abortControllerRef.current = null;
     setSending(false);
+    setStatusText('');
     removeEmptyAssistantMessage();
   }
 
@@ -290,6 +293,7 @@ export function AdvisorPage({
     if (!content || sending) return;
     if (!overrideText) setInput('');
     setSending(true);
+    setStatusText('');
     setError(null);
     setPendingInterrupt(null);
     isNearBottomRef.current = true;
@@ -325,6 +329,7 @@ export function AdvisorPage({
         { message: content },
         {
           onMessage: appendAssistantChunk,
+          onStatus: setStatusText,
           onAdditionalInfo: appendAdditionalInfo,
           onInterrupt: (interrupt) => {
             setPendingInterrupt(interrupt);
@@ -352,6 +357,7 @@ export function AdvisorPage({
         abortControllerRef.current = null;
       }
       setSending(false);
+      setStatusText('');
     }
   }
 
@@ -512,6 +518,11 @@ export function AdvisorPage({
                   <ChatMessageItem
                     key={`${message.role}-${index}`}
                     message={message}
+                    statusText={
+                      sending && index === messages.length - 1 && message.role === 'assistant'
+                        ? statusText
+                        : undefined
+                    }
                     planItemStatuses={EMPTY_STATUSES}
                     onApplyProduct={onApplyProduct}
                     onSourceClick={handleSourceClick}

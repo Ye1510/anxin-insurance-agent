@@ -170,6 +170,7 @@ export async function deleteChatThread(threadId: string): Promise<void> {
 
 export interface StreamChatHandlers {
   onMessage: (chunk: string) => void;
+  onStatus?: (status: string) => void;
   onAdditionalInfo?: (info: unknown) => void;
   onInterrupt?: (interrupt: PlanInterrupt) => void;
 }
@@ -229,6 +230,10 @@ function handleSseEvent(eventText: string, handlers: StreamChatHandlers) {
   if (!data) return;
   if (event === 'message') {
     handlers.onMessage(parseSseMessage(data));
+    return;
+  }
+  if (event === 'status') {
+    handlers.onStatus?.(parseSseMessage(data));
     return;
   }
   if (event === 'interrupt') {

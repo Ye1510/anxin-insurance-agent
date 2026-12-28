@@ -10,6 +10,7 @@ import type { ApplyProductTarget, ProductPlanStatus } from './types';
 
 interface ChatMessageItemProps {
   message: ChatMessage;
+  statusText?: string;
   planItemStatuses: Record<string, ProductPlanStatus>;
   onApplyProduct: (target: ApplyProductTarget) => void;
   onSourceClick: (source: ClauseSource, answerContent: string) => void;
@@ -17,6 +18,7 @@ interface ChatMessageItemProps {
 
 export const ChatMessageItem = memo(function ChatMessageItem({
   message,
+  statusText,
   planItemStatuses,
   onApplyProduct,
   onSourceClick,
@@ -85,7 +87,7 @@ export const ChatMessageItem = memo(function ChatMessageItem({
               <span />
               <span />
             </span>
-            正在检索条款并整理回复...
+            {statusText || '正在检索条款并整理回复...'}
           </span>
         )}
       </div>
@@ -103,14 +105,31 @@ function extractClauseSources(info: AdditionalInfo[] | undefined): ClauseSource[
 }
 
 function buildSourceRefs(content: string, sources: ClauseSource[]) {
-  return sources
+  const uniqueSources: ClauseSource[] = [];
+  const seen = new Set<string>();
+  for (const source of sources) {
+    if (!seen.has(source.source_id)) {
+      seen.add(source.source_id);
+      uniqueSources.push(source);
+    }
+  }
+  const matched = uniqueSources
     .map((source) => {
       const index = findSourceIndex(content, source.source_id);
       return index >= 0 ? { source, index } : null;
     })
     .filter((item): item is { source: ClauseSource; index: number } => item !== null)
-    .sort((left, right) => left.index - right.index)
-    .map((item, index) => ({ ...item, number: index + 1 }));
+    .sort((left, right) => left.index - right.index);
+
+  const matchedIds = new Set(matched.map((item) => item.source.source_id));
+  const unmatched = uniqueSources
+    .filter((source) => !matchedIds.has(source.source_id))
+    .map((source) => ({ source, index: Number.MAX_SAFE_INTEGER }));
+
+  return [...matched, ...unmatched].map((item, index) => ({
+    ...item,
+    number: index + 1,
+  }));
 }
 
 function findSourceIndex(content: string, sourceId: string): number {

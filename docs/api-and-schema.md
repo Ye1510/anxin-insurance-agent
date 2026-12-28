@@ -265,13 +265,27 @@ erDiagram
 ```
 
 #### `GET /api/v1/chat-threads/{thread_id}/messages`
-响应 `200 OK`（仅暴露 `HumanMessage` 与非空 `AIMessage` 文本，过滤 `ToolMessage` 与内部调度事件）：
+响应 `200 OK`（仅暴露 `HumanMessage` 与非空 `AIMessage` 文本，过滤 `ToolMessage` 与内部调度事件；含条款引用时附带 `additional_info.clause_sources`，兼容旧检查点返回 `null`）：
 ```json
 {
   "thread_id": "550e8400-e29b-41d4-a716-446655440000",
   "messages": [
-    { "role": "user", "content": "达尔文12号重大疾病保险的等待期是多久？" },
-    { "role": "assistant", "content": "根据合同条款约定，本合同的等待期为 180 日……" }
+    { "role": "user", "content": "达尔文12号重大疾病保险的等待期是多久？", "additional_info": null },
+    {
+      "role": "assistant",
+      "content": "根据合同条款约定，本合同的等待期为 180 日 [ref-804320]……",
+      "additional_info": {
+        "clause_sources": [
+          {
+            "source_id": "ref-804320",
+            "product_id": 2,
+            "clause_name": "复星联合优选K重疾险(达尔文12号)条款.pdf",
+            "section_path": ["复星联合优选 K 重大疾病保险（互联网）条款", "2.3.1 等待期"],
+            "content": "……"
+          }
+        ]
+      }
+    }
   ]
 }
 ```
@@ -287,13 +301,22 @@ erDiagram
 }
 ```
 
-响应头 `Content-Type: text/event-stream; charset=utf-8`，事件帧格式：
+响应头 `Content-Type: text/event-stream; charset=utf-8`，事件帧格式（`additional_info` 为原生单层 JSON 对象）：
 ```text
+event: status
+data: "正在查询商城在售产品..."
+
+event: status
+data: "正在检索并重排保险条款原文..."
+
+event: additional_info
+data: {"clause_sources":[{"source_id":"ref-804320","product_id":2,"clause_name":"复星联合优选K重疾险(达尔文12号)条款.pdf","section_path":["复星联合优选 K 重大疾病保险（互联网）条款","2.3.1 等待期"],"content":"……"}]}
+
 event: message
 data: 根据合同条款约定，
 
 event: message
-data: 本合同的等待期为 180 日……
+data: 本合同的等待期为 180 日 [ref-804320]……
 
 event: done
 data: END

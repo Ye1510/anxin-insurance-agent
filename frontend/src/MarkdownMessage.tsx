@@ -242,8 +242,8 @@ function renderInline(
     ? sourceRefs.map((item) => escapeRegExp(item.sourceId)).join('|')
     : '';
   const pattern = new RegExp(
-    `(\\[[^\\]]+\\]\\([^)]+\\)|\\*\\*[^*]+\\*\\*|\`[^\`]+\`${sourcePattern ? `|\\[?(?:${sourcePattern})\\]?` : ''})`,
-    'g',
+    `(<sup\\b[^>]*>[^<]*<\\/sup>|<sub\\b[^>]*>[^<]*<\\/sub>|<br\\s*\\/?>|\\[[^\\]]+\\]\\([^)]+\\)|\\*\\*[^*]+\\*\\*|\`[^\`]+\`${sourcePattern ? `|\\[?(?:${sourcePattern})\\]?` : ''})`,
+    'gi',
   );
   let lastIndex = 0;
   for (const match of text.matchAll(pattern)) {
@@ -251,8 +251,16 @@ function renderInline(
       nodes.push(text.slice(lastIndex, match.index));
     }
     const token = match[0];
+    const supMatch = /^<sup\b[^>]*>([^<]*)<\/sup>$/i.exec(token);
+    const subMatch = /^<sub\b[^>]*>([^<]*)<\/sub>$/i.exec(token);
     const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(token);
-    if (link) {
+    if (supMatch) {
+      nodes.push(<sup key={match.index}>{supMatch[1]}</sup>);
+    } else if (subMatch) {
+      nodes.push(<sub key={match.index}>{subMatch[1]}</sub>);
+    } else if (/^<br\s*\/?>$/i.test(token)) {
+      nodes.push(<br key={match.index} />);
+    } else if (link) {
       nodes.push(
         <a key={match.index} href={resolveDownloadUrl(link[2])} target="_blank" rel="noreferrer">
           {resolveDownloadUrl(link[1])}
@@ -268,7 +276,9 @@ function renderInline(
       nodes.push(<code key={match.index}>{token.slice(1, -1)}</code>);
     } else {
       const sourceId = token.replace(/^\[/, '').replace(/\]$/, '');
-      const source = sourceRefs.find((item) => item.sourceId === sourceId);
+      const source = sourceRefs.find(
+        (item) => item.sourceId.toLowerCase() === sourceId.toLowerCase(),
+      );
       if (source) {
         nodes.push(
           <button

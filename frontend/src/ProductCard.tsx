@@ -33,7 +33,10 @@ export function ProductCard({ product, onView }: ProductCardProps) {
             <img
               src={product.image_url}
               alt={product.name}
+              width={92}
+              height={92}
               loading="lazy"
+              decoding="async"
               referrerPolicy="no-referrer"
               onError={() => setImageFailed(true)}
             />

@@ -1,13 +1,30 @@
 import { Alert, Button, Spin } from 'antd';
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 
-import { AdvisorPage } from './AdvisorPage';
-import { ApplicationPage } from './ApplicationPage';
 import { ApiError, getCurrentUser } from './api';
-import { AuthPage } from './AuthPage';
 import { clearSession, readSession, saveSession } from './auth';
 import { HomePage } from './HomePage';
 import type { AuthSession } from './types';
+
+const AdvisorPage = lazy(() =>
+  import('./AdvisorPage').then((mod) => ({ default: mod.AdvisorPage })),
+);
+const ApplicationPage = lazy(() =>
+  import('./ApplicationPage').then((mod) => ({ default: mod.ApplicationPage })),
+);
+const AuthPage = lazy(() =>
+  import('./AuthPage').then((mod) => ({ default: mod.AuthPage })),
+);
+
+function RouteFallback() {
+  return (
+    <main className='auth-status' aria-live='polite'>
+      <Spin tip='正在加载页面'>
+        <div className='auth-status__loading' />
+      </Spin>
+    </main>
+  );
+}
 
 function navigate(path: string, replace = false) {
   window.history[replace ? 'replaceState' : 'pushState']({}, '', path);
@@ -123,16 +140,18 @@ export default function App() {
 
   if (path === '/login' || path === '/register') {
     return (
-      <AuthPage
-        mode={path === '/register' ? 'register' : 'login'}
-        onModeChange={(mode) => navigate(`/${mode}${window.location.search}`, true)}
-        onSuccess={(nextSession) => {
-          const target = returnPath();
-          authenticated(nextSession);
-          navigate(target, true);
-        }}
-        onBack={() => navigate('/')}
-      />
+      <Suspense fallback={<RouteFallback />}>
+        <AuthPage
+          mode={path === '/register' ? 'register' : 'login'}
+          onModeChange={(mode) => navigate(`/${mode}${window.location.search}`, true)}
+          onSuccess={(nextSession) => {
+            const target = returnPath();
+            authenticated(nextSession);
+            navigate(target, true);
+          }}
+          onBack={() => navigate('/')}
+        />
+      </Suspense>
     );
   }
 
@@ -151,22 +170,26 @@ export default function App() {
 
   if (path === '/advisor' && session) {
     return (
-      <AdvisorPage
-        session={session}
-        onBack={() => navigate('/')}
-        onSessionExpired={sessionExpired}
-        onApplyProduct={(target) => navigate(applyPath(target))}
-      />
+      <Suspense fallback={<RouteFallback />}>
+        <AdvisorPage
+          session={session}
+          onBack={() => navigate('/')}
+          onSessionExpired={sessionExpired}
+          onApplyProduct={(target) => navigate(applyPath(target))}
+        />
+      </Suspense>
     );
   }
 
   if (path === '/apply' && session) {
     return (
-      <ApplicationPage
-        session={session}
-        onBack={() => navigate('/advisor')}
-        onSessionExpired={sessionExpired}
-      />
+      <Suspense fallback={<RouteFallback />}>
+        <ApplicationPage
+          session={session}
+          onBack={() => navigate('/advisor')}
+          onSessionExpired={sessionExpired}
+        />
+      </Suspense>
     );
   }
 
